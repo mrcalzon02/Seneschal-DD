@@ -58,3 +58,6 @@ Builder SEN-B01 reconciled main at cb21d6c387582f35e85e111aec28d61329a4c9ef. Add
 
 ## Checkpoint 0.1.16 — offline provider discovery
 Builder SEN-B01 reconciled main at 02b1986d8837b9da02953bef9fdc0cd1d5058ab5. Added read-only ordered-provider scan and dependency audit. Five standalone catalogue suites compiled and passed with strict warnings; full regression not rerun. Runner 30 untouched while download continues. No automatic enabled-mod detection, real content, live game, localization resolution or native activation proof. Next: audit executable, active provider adapter, cache. Rollback ordinary revert, no database changes or player dependencies.
+
+## Checkpoint 0.1.17 — offline content audit utility
+Builder SEN-B01 reconciled main at 258a0b23a6471657907939844b54f39b28f5e275. Added read-only developer diagnostic, multi-file parse error reporting and bounded reference audit. Six standalone catalogue suites passed under strict warnings; CLI compiled and help ran. Full regression not rerun. Runner 30 untouched, no deployment. Next: cache, equipment/enemy readers and eventual authorized game-file audit. Ordinary revert; no player dependencies or database changes.
