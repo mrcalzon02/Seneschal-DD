@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #define CHECK(x) do {if(!(x)){std::cerr<<"failed line "<<__LINE__<<'\n';std::exit(1);}}while(0)
 int main(){
     namespace fs=std::filesystem;
