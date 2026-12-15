@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.1",
+  "revision": "0.1.2",
   "stages": [
     {
       "id": "SEN-01",
@@ -131,8 +131,16 @@
         "SEN-10",
         "SEN-11"
       ],
-      "status": "journal_prototype_only",
-      "acceptance": "Single ZIP, clean stock game, mods-folder-only install and ordinary activation, integrated narration/control, offline run and recovery, no external player dependencies"
+      "status": "operator_simulation_verified",
+      "acceptance": "Single ZIP, clean stock game, mods-folder-only install and ordinary activation, integrated narration/control, offline run and recovery, no external player dependencies",
+      "subgates": [
+        {
+          "id": "SEN-12A",
+          "priority": "P0",
+          "status": "partial_simulation_verified",
+          "acceptance": "Integrated guidance, exclusive human/AI input ownership, safe takeover, state reconciliation, explicit handback and visible narration verified in live game"
+        }
+      ]
     }
   ],
   "release_contract": {
@@ -144,7 +152,8 @@
     "blocking_gates": [
       "SEN-02A",
       "SEN-03",
-      "SEN-12"
+      "SEN-12",
+      "SEN-12A"
     ]
   }
 }

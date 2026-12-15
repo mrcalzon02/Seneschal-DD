@@ -13,3 +13,6 @@ See [master plan](docs/MASTER_PLAN.md), [integration notes](docs/BRIDGE.md), [le
 
 ## Mandatory player installation
 One self-contained ZIP, one folder in `DarkestDungeon/mods/`, enable in the ordinary game mod menu, load campaign and Play. All native inference code, neural weights (<1 GB), tokenizer, accessibility bridge, memory, skills and narration ship together. No extra installer, runtime, model download, launcher, server or LCI dependency. Native loading from the stock mod folder is a P0 unverified feasibility gate (SEN-02A); no distributable mod yet. See the master plan.
+
+## Development-only operator control
+Run `python -m seneschal --interactive --db control-demo.sqlite3` to exercise Play/Pause, manual takeover, human actions, explicit handback and steering in the simulator. Type `status` for state. The reference policy cannot interpret free-text objectives; it holds rather than pretending to follow them. See [SEN-12A](docs/SEN-12-operator-control.md). No additional player installation is introduced.
