@@ -1,9 +1,11 @@
 {
-  "schema": 1,
+  "schema": 2,
   "product": "Darkest Dungeon I Steam Workshop mod",
+  "revision": "W-0.1",
   "state": "blocked_unverified_stock_execution_entrypoint",
   "baseline_build": 27064903,
   "prior_commit": "415ef40e76d68535118dac6dad4d08c3701181f7",
+  "builder": "SEN-B01",
   "distribution": {
     "single_workshop_item": true,
     "game_process_only": true,
@@ -16,29 +18,132 @@
   },
   "gates": [
     {
-      "id": "W0",
-      "status": "blocked",
-      "required": "Documented supported entry point; visible runtime-generated message in clean game from ordinary mod activation; disabled control"
+      "id": "SEN-W00",
+      "name": "Workshop execution compatibility",
+      "dependencies": [],
+      "status": "blocked_unverified_supported_entrypoint",
+      "implementation": "Audit retail build 27064903 and official mod interfaces; identify supported runtime lifecycle or scripting API. Build smallest harmless Workshop-only execution probe using that API. No speculative native payload, exploit, root changes or loader.",
+      "acceptance": "Enabled probe generates changing runtime text in game; disabled control does not; clean stock installation and only mod-folder additions verified; supported API documented."
     },
     {
-      "id": "W1",
+      "id": "SEN-W01",
+      "name": "Integrated mod foundation",
+      "dependencies": [
+        "SEN-W00"
+      ],
       "status": "not_started",
-      "required": "One verified legal action and exclusive manual takeover"
+      "implementation": "Build actual stock mod layout, project metadata, lifecycle, version checks, per-campaign initialization, paused startup, teardown and resource ownership. Keep all required assets in one Workshop item.",
+      "acceptance": "Subscribe/enable/load/disable/reload works on retail build without other installations or processes. Unsupported build safely refuses automation."
     },
     {
-      "id": "W2",
+      "id": "SEN-W02",
+      "name": "Authentic game observation",
+      "dependencies": [
+        "SEN-W01"
+      ],
       "status": "not_started",
-      "required": "In-game Blackcraft narrator bubble and system-font operator chat with fade"
+      "implementation": "Use supported game interface to read scene, active hero, visible opponents, HP/stress/status, positions, resources, menus and legal actions. Versioned snapshots, revision/turn and capability identity. No hidden-state advantage.",
+      "acceptance": "Record live combat and town observations; compare to actual visible UI. Unknown or stale state holds. No mutation."
     },
     {
-      "id": "W3",
+      "id": "SEN-W03",
+      "name": "Verified gameplay execution",
+      "dependencies": [
+        "SEN-W02"
+      ],
       "status": "not_started",
-      "required": "Embedded autonomous policy, memory and complete campaign loop"
+      "implementation": "Bind legal capabilities to supported in-game actions. Exclusive ownership, pause, manual takeover, explicit handback, fresh-state revalidation, pending intent and verified receipts. Stop on uncertain action.",
+      "acceptance": "One real legal action in disposable campaign, observed effect and receipt, no duplicate action; manual takeover prevents next automatic action."
     },
     {
-      "id": "W4",
+      "id": "SEN-W04",
+      "name": "Integrated narration and operator chat",
+      "dependencies": [
+        "SEN-W03"
+      ],
       "status": "not_started",
-      "required": "Single Workshop package clean install and physical headed acceptance"
+      "implementation": "Render narrator speech bubble with supplied Blackcraft font and OFL notice; operator chat in built-in system font. Observation/decision/next action/result, adjustable preview dwell, fade in/hold/fade out; persistent bounded chat, keyboard focus, send, play/pause/takeover/handback. Speech synthesis deferred.",
+      "acceptance": "Actual game screenshots/video show fonts, separate channels, transitions, responsive render and input; operator guidance safely alters or holds next decision; no external window."
+    },
+    {
+      "id": "SEN-W05",
+      "name": "Embedded cognition",
+      "dependencies": [
+        "SEN-W04"
+      ],
+      "status": "not_started",
+      "implementation": "Only implement within proven supported game runtime. Small offline policy with legal action mask, HOLD and uncertainty, compact features, bounded inference; assess feasibility of embedded trainable neural model/tokenizer under runtime constraints. No third-party runtime dependency or model downloads.",
+      "acceptance": "Real observed decisions produce legal verified actions; measured latency, RAM and aggregate neural weights strictly below 1e9 bytes. No fabricated trained model claim."
+    },
+    {
+      "id": "SEN-W06",
+      "name": "Memory and micro-skills",
+      "dependencies": [
+        "SEN-W05"
+      ],
+      "status": "not_started",
+      "implementation": "Two completed decision turns in active context, short/long-term consolidation, campaign-specific state, journal and recovery using supported mod persistence. Catalogue of verified micro-skills; compose macro-skills from legal actions; separate human vs model actions.",
+      "acceptance": "Restart/rollover/recovery on actual test campaign; no uncertain action replay; reusable skill tested; unsupported instruction holds."
+    },
+    {
+      "id": "SEN-W07",
+      "name": "Combat intelligence",
+      "dependencies": [
+        "SEN-W06"
+      ],
+      "status": "not_started",
+      "implementation": "Use supported game definitions and actual legal targets; damage/heal/support, stress, affliction, statuses, positioning and risk; retreat and survival policy. Unknown mechanics remain unsupported.",
+      "acceptance": "Several real encounters from start to verified outcome; legal-action, survival and performance metrics; uninterrupted pause/takeover proof."
+    },
+    {
+      "id": "SEN-W08",
+      "name": "Expedition intelligence",
+      "dependencies": [
+        "SEN-W07"
+      ],
+      "status": "not_started",
+      "implementation": "Room/corridor travel, exploration, quest goals, curios, supplies, torchlight, hunger, camp, inventory and loot; retreat thresholds. Observe actual state between every action.",
+      "acceptance": "One complete live expedition including supply use, loot, quest resolution or justified retreat, with verified receipts."
+    },
+    {
+      "id": "SEN-W09",
+      "name": "Hamlet intelligence",
+      "dependencies": [
+        "SEN-W08"
+      ],
+      "status": "not_started",
+      "implementation": "Recruit, manage roster/stress/disease, treatment, trinkets, gold/heirlooms, upgrades, party formation, provisions and quest selection.",
+      "acceptance": "Return from expedition and prepare next party and mission without human gameplay input; preserve budget and legal choices."
+    },
+    {
+      "id": "SEN-W10",
+      "name": "Campaign intelligence",
+      "dependencies": [
+        "SEN-W09"
+      ],
+      "status": "not_started",
+      "implementation": "Integrate Hamlet/expedition loop, estate objectives, progression, replacement roster, boss preparation, recovery from setbacks, long-horizon planning.",
+      "acceptance": "Successive autonomous expeditions with return to Hamlet, restart continuity and eventual complete campaign validation."
+    },
+    {
+      "id": "SEN-W11",
+      "name": "Evolutionary improvement",
+      "dependencies": [
+        "SEN-W10"
+      ],
+      "status": "not_started",
+      "implementation": "Record evidence-backed outcome metrics; evaluate skill/policy changes on controlled scenarios and held-out cases. Promote only verified improvements, rollback failed changes; never edit live game or create external dependency.",
+      "acceptance": "Reproducible improvement over frozen baseline, no legality/recovery regressions, promotion and rollback proven; training method must fit supported in-game execution constraints if performed in game."
+    },
+    {
+      "id": "SEN-W12",
+      "name": "Workshop qualification",
+      "dependencies": [
+        "SEN-W11"
+      ],
+      "status": "not_started",
+      "implementation": "Package exact assets and notices, validate no exe/installer/loader/extra dependency, clean subscription/enable/play, offline launch after download, safe disable/unsubscribe. Use disposable campaign and physical Core30 proof; no public upload without approval.",
+      "acceptance": "Single Workshop item works on clean stock game; full acceptance and game-only evidence, no extra setup; package hash, build ID and tested revision recorded."
     }
   ],
   "release_allowed": false

@@ -22,3 +22,7 @@ Sources:
 - https://github.com/InuiDame/Darkest-Dungeon-DLL-Mod-Loader
 
 No release, deployment, or execution is claimed by this restart.
+
+## Active development plan
+
+[Workshop-native master plan](DEVELOPMENT_PLAN.md) and [machine-readable acceptance gates](acceptance.json) supersede the previous runtime-first roadmap. Only SEN-W00 is active until supported stock execution is verified.
