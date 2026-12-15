@@ -1,12 +1,13 @@
 #include "runtime_api.h"
 #include "observer.hpp"
 #include "ranked_combat.hpp"
+#include "expedition.hpp"
 #include <memory>
 #include <cstring>
 using namespace seneschal;
 using namespace std::chrono_literals;
 namespace {
-struct Frame { Snapshot snapshot; CombatFrame combat; std::vector<SkillBinding> bindings; };
+struct Frame { Snapshot snapshot; CombatFrame combat; std::vector<SkillBinding> bindings; std::optional<ExpeditionFrame> expedition; };
 std::string bounded(const char* s,std::size_t max) {
     if(!s) throw std::invalid_argument("Missing string");
     std::size_t n=0; while(n<=max && s[n]) ++n;
@@ -17,7 +18,7 @@ Frame convert(const sen_frame* f) {
     if(!f || !f->units || f->unit_count==0 || f->unit_count>16 ||
        f->action_count>256 || (f->action_count && !f->actions)) throw std::invalid_argument("Invalid frame");
     Frame x{{f->session,f->revision,f->turn,f->room,Scene::combat,true,{}},
-        {f->session,f->revision,f->turn,f->actor,{},{}},{}};
+        {f->session,f->revision,f->turn,f->actor,{},{}},{},{}};
     for(std::size_t i=0;i<f->unit_count;++i) {
         const auto& u=f->units[i];
         if(u.enemy>1 || u.stress< -1 || u.stress>200) throw std::invalid_argument("Invalid unit");
@@ -34,6 +35,25 @@ Frame convert(const sen_frame* f) {
         x.bindings.push_back({a.id,{bounded(a.hero,128),bounded(a.skill,128),a.level},a.supported!=0});
     }
     return x;
+}
+Frame convert(const sen_scene_frame* f) {
+    if(!f || (f->combat!=nullptr)==(f->expedition!=nullptr)) throw std::invalid_argument("Expected exactly one scene");
+    if(f->combat) return convert(f->combat);
+    const auto& e=*f->expedition;
+    if(!e.session || !e.room || (e.scene!=SEN_SCENE_DUNGEON && e.scene!=SEN_SCENE_LOOT) ||
+       e.option_count>256 || (e.option_count && !e.options)) throw std::invalid_argument("Invalid expedition frame");
+    auto scene=e.scene==SEN_SCENE_DUNGEON?Scene::dungeon:Scene::loot;
+    auto kind=scene==Scene::dungeon?Kind::move_room:Kind::collect_loot;
+    ExpeditionFrame x{{e.session,e.revision,e.turn,e.room,scene,true,{}},{}};
+    for(std::size_t i=0;i<e.option_count;++i) {
+        const auto& o=e.options[i];
+        if(o.known>1 || o.safe>1 || o.advances_goal>1 || o.visited>1 || o.fits_without_discard>1)
+            throw std::invalid_argument("Invalid expedition flags");
+        x.snapshot.legal.push_back({o.id,0,o.target,kind,0});
+        x.options.push_back({o.id,o.known!=0,o.safe!=0,o.advances_goal!=0,o.visited!=0,o.fits_without_discard!=0,o.value});
+    }
+    if(e.option_count && !valid_expedition(x)) throw std::invalid_argument("Invalid expedition menu");
+    return Frame{x.snapshot,{}, {},std::move(x)};
 }
 // Use raw catalogue identifiers until the trusted localization adapter exists.
 // Describe visible observations, not invented model reasoning or action success.
@@ -61,10 +81,11 @@ struct sen_runtime {
     Observer observer;
     std::optional<Frame> frame;
     std::optional<RankedTurn> turn;
+    std::optional<ExpeditionTurn> expedition_turn;
     std::optional<Command> pending;
     uint64_t presentation_token=0;
     sen_runtime(uint64_t s,uint64_t c,const std::filesystem::path& path):archive(path,c),session(s,&archive) {}
-    void cancel() { if(turn) turn->cancel(); turn.reset(); presentation_token=0; observer.dismiss(); }
+    void cancel() { if(turn) turn->cancel(); if(expedition_turn) expedition_turn->cancel(); turn.reset(); expedition_turn.reset(); presentation_token=0; observer.dismiss(); }
     void fail() { cancel(); session.pause(); }
 };
 extern "C" {
@@ -78,10 +99,12 @@ sen_runtime* sen_create(uint64_t s,uint64_t c,const char* archive,const char* ba
     } catch(...) { return nullptr; }
 }
 void sen_destroy(sen_runtime* r) { delete r; }
-int sen_observe(sen_runtime* r,const sen_frame* f) {
+int sen_observe_scene(sen_runtime* r,const sen_scene_frame* f) {
     if(!r || r->pending) return 0;
     try { auto x=convert(f); if(!r->session.observe(x.snapshot)) { r->fail(); return 0; }
         if(r->turn && (!r->frame || !(r->frame->snapshot==x.snapshot))) r->cancel();
+        if(r->expedition_turn && (!r->frame || !r->frame->expedition || !x.expedition ||
+           !(*r->frame->expedition==*x.expedition))) r->cancel();
         r->frame=std::move(x); return 1;
     } catch(...) { r->fail(); return 0; }
 }
@@ -99,12 +122,13 @@ unsigned sen_status(sen_runtime* r) {
         case Owner::human: status=SEN_HUMAN; break;
     }
     if(r->pending) status|=SEN_PENDING;
-    if(r->turn && r->turn->awaiting_presentation()) status|=SEN_AWAITING_PRESENTATION;
+    if((r->turn && r->turn->awaiting_presentation()) ||
+       (r->expedition_turn && r->expedition_turn->state()==ExpeditionTurn::State::awaiting)) status|=SEN_AWAITING_PRESENTATION;
     if(r->session.uncertain() || (!r->pending && r->session.recovery_required())) status|=SEN_RECOVERY;
     if(!r->session.memory_ok()) status|=SEN_MEMORY_FAULT;
     return status;
 }
-int sen_reconcile(sen_runtime* r,const sen_frame* fresh) {
+int sen_reconcile_scene(sen_runtime* r,const sen_scene_frame* fresh) {
     if(!r || r->pending || r->session.owner()!=Owner::human) return 0;
     try {
         auto x=convert(fresh);
@@ -115,7 +139,7 @@ int sen_reconcile(sen_runtime* r,const sen_frame* fresh) {
         return 1;
     } catch(...) { r->fail();return 0; }
 }
-int sen_handback(sen_runtime* r,const sen_frame* fresh) {
+int sen_handback_scene(sen_runtime* r,const sen_scene_frame* fresh) {
     if(!r || r->pending || r->session.owner()!=Owner::human ||
        !r->session.memory_ok() || r->session.uncertain() || r->session.recovery_required()) return 0;
     try {
@@ -128,9 +152,17 @@ int sen_handback(sen_runtime* r,const sen_frame* fresh) {
     } catch(...) { r->fail();return 0; }
 }
 static uint64_t plan_impl(sen_runtime* r,unsigned pace,uint64_t* sequence) {
-    if(!r || !r->frame || r->pending || r->turn || pace>5000) return 0;
+    if(!r || !r->frame || r->pending || r->turn || r->expedition_turn || pace>5000) return 0;
     try {
         const auto& x=*r->frame; auto t=RankedTurn::Clock::now();
+        if(x.expedition) {
+            if(!sequence) return 0;
+            auto plan=ExpeditionTurn::begin(r->session,*x.expedition,t,10s,std::chrono::milliseconds(pace));
+            if(!plan || !r->observer.narrate(plan->summary(),t,std::chrono::milliseconds(pace))) return 0;
+            auto id=plan->preview();r->expedition_turn.emplace(std::move(*plan));
+            r->presentation_token=r->observer.history().back().sequence;*sequence=r->presentation_token;
+            return id;
+        }
         auto plan=RankedTurn::begin(r->session,r->catalogue,x.snapshot,x.combat,x.bindings,t,10s,std::chrono::milliseconds(pace));
         if(!plan) return 0;
         LinearProbe p{}; p.hold=0.15f;p.bias=-0.1f;
@@ -153,29 +185,41 @@ uint64_t sen_plan_visible(sen_runtime* r,unsigned pace,uint64_t* sequence) {
     return plan_impl(r,pace,sequence);
 }
 int sen_preview_presented(sen_runtime* r,uint64_t sequence) {
-    if(!r || !sequence || sequence!=r->presentation_token || !r->turn ||
-       !r->turn->awaiting_presentation()) return 0;
-    if(!r->turn->presented(RankedTurn::Clock::now())) {
+    if(!r || !sequence || sequence!=r->presentation_token) return 0;
+    bool ok=false;auto now=RankedTurn::Clock::now();
+    if(r->turn && r->turn->awaiting_presentation()) ok=r->turn->presented(now);
+    else if(r->expedition_turn && r->expedition_turn->state()==ExpeditionTurn::State::awaiting) ok=r->expedition_turn->presented(now);
+    else return 0;
+    if(!ok) {
         r->cancel();r->observer.notice("Presentation deadline expired; plan discarded.");
         return 0;
     }
     return 1;
 }
-int sen_poll(sen_runtime* r,const sen_frame* fresh,sen_command* output) {
-    if(!r || !r->turn || r->pending || !output) return 0;
+int sen_poll_scene(sen_runtime* r,const sen_scene_frame* fresh,sen_command* output) {
+    if(!r || (!r->turn && !r->expedition_turn) || r->pending || !output) return 0;
     try { auto x=convert(fresh);
-        auto command=r->turn->accept(r->session,r->catalogue,x.snapshot,x.combat,x.bindings,RankedTurn::Clock::now());
+        std::optional<Command> command;
+        auto now=RankedTurn::Clock::now();bool active=false;
+        if(r->turn && !x.expedition) {
+            command=r->turn->accept(r->session,r->catalogue,x.snapshot,x.combat,x.bindings,now);
+            active=r->turn->state()==RankedTurn::State::preview;
+        } else if(r->expedition_turn && x.expedition) {
+            command=r->expedition_turn->accept(r->session,*x.expedition,now);
+            auto state=r->expedition_turn->state();
+            active=state==ExpeditionTurn::State::awaiting || state==ExpeditionTurn::State::reading;
+        }
         if(!command) {
-            if(r->turn->state()!=RankedTurn::State::preview) {
+            if(!active) {
                 r->cancel();r->observer.notice("Plan discarded; observation or ownership no longer valid.");
             }
             return 0;
         }
-        r->pending=*command;r->turn.reset();r->presentation_token=0;r->frame=std::move(x);
+        r->pending=*command;r->turn.reset();r->expedition_turn.reset();r->presentation_token=0;r->frame=std::move(x);
         *output={command->id,command->action.id,command->action.actor,command->action.target,command->action.slot};return 1;
     } catch(...) { r->fail();return 0; }
 }
-int sen_confirm(sen_runtime* r,uint64_t command,unsigned drained,unsigned confirmed,const sen_frame* after) {
+int sen_confirm_scene(sen_runtime* r,uint64_t command,unsigned drained,unsigned confirmed,const sen_scene_frame* after) {
     if(!r || !r->pending || r->pending->id!=command || drained!=1 || confirmed>1) return 0;
     try { auto x=convert(after);auto c=*r->pending;
         bool ok=r->session.settle({c.id,c.session,c.action,true,confirmed!=0,x.snapshot});
@@ -188,6 +232,14 @@ int sen_confirm(sen_runtime* r,uint64_t command,unsigned drained,unsigned confir
         }
         return ok;
     } catch(...) { r->fail();return 0; }
+}
+// Preserve ABI 1 combat-only call shapes.
+int sen_observe(sen_runtime* r,const sen_frame* f) {sen_scene_frame x{f,nullptr};return sen_observe_scene(r,&x);}
+int sen_reconcile(sen_runtime* r,const sen_frame* f) {sen_scene_frame x{f,nullptr};return sen_reconcile_scene(r,&x);}
+int sen_handback(sen_runtime* r,const sen_frame* f) {sen_scene_frame x{f,nullptr};return sen_handback_scene(r,&x);}
+int sen_poll(sen_runtime* r,const sen_frame* f,sen_command* out) {sen_scene_frame x{f,nullptr};return sen_poll_scene(r,&x,out);}
+int sen_confirm(sen_runtime* r,uint64_t command,unsigned drained,unsigned confirmed,const sen_frame* f) {
+    sen_scene_frame x{f,nullptr};return sen_confirm_scene(r,command,drained,confirmed,&x);
 }
 uint64_t sen_log_next(sen_runtime* r,uint64_t after,unsigned* channel,char* text,size_t capacity) {
     if(!r || !channel || !text || !capacity) return 0;

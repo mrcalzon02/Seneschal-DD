@@ -77,5 +77,22 @@ int main(){
     CHECK(sen_status(r)==SEN_AI);CHECK(sen_poll(r,&frame,&command));CHECK(command.capability==7);
     CHECK(!sen_preview_presented(r,seq));++frame.revision;++frame.turn;
     CHECK(sen_confirm(r,command.id,1,1,&frame));
+    // One runtime and journal across combat, dungeon and loot.
+    CHECK(sen_plan_visible(r,0,&seq)==7);CHECK(sen_preview_presented(r,seq));CHECK(sen_poll(r,&frame,&command));
+    sen_expedition_option rooms[]={{41,20,1,1,1,0,0,0},{42,21,1,1,0,0,0,0}};
+    sen_expedition_frame expedition{13,frame.revision+1,frame.turn+1,frame.room,SEN_SCENE_DUNGEON,rooms,2};
+    sen_scene_frame scene{nullptr,&expedition};
+    CHECK(sen_confirm_scene(r,command.id,1,1,&scene));CHECK(!sen_plan(r,0));
+    CHECK(sen_plan_visible(r,0,&seq)==41);CHECK(!sen_poll_scene(r,&scene,&command));
+    CHECK(sen_preview_presented(r,seq));rooms[0].safe=0;CHECK(!sen_poll_scene(r,&scene,&command));
+    rooms[0].safe=1;CHECK(sen_observe_scene(r,&scene));CHECK(sen_plan_visible(r,0,&seq)==41);
+    CHECK(sen_preview_presented(r,seq));CHECK(sen_poll_scene(r,&scene,&command));CHECK(command.target==20 && command.actor==0 && command.slot==0);
+    sen_expedition_option loot[]={{51,101,1,1,1,0,1,0}};
+    expedition.revision++;expedition.room=20;expedition.scene=SEN_SCENE_LOOT;expedition.options=loot;expedition.option_count=1;
+    CHECK(sen_confirm_scene(r,command.id,1,1,&scene));CHECK(sen_plan_visible(r,0,&seq)==51);
+    CHECK(sen_preview_presented(r,seq));CHECK(sen_poll_scene(r,&scene,&command));CHECK(command.target==101);
+    expedition.revision++;expedition.options=nullptr;expedition.option_count=0;
+    CHECK(sen_confirm_scene(r,command.id,1,1,&scene));CHECK(!sen_plan_visible(r,0,&seq));
+    CHECK(sen_operator(r,"/manual"));CHECK(sen_handback_scene(r,&scene));CHECK(sen_status(r)==SEN_PAUSED);
     sen_destroy(r);fs::remove_all(d);std::cout<<"Native shared runtime ABI smoke passed\n";
 }

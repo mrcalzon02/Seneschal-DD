@@ -21,6 +21,19 @@ typedef struct { uint64_t id; unsigned enemy,hp,max_hp,rank; int stress; } sen_u
 typedef struct { uint64_t id,actor,target; unsigned slot,intent,supported,level; const char* hero; const char* skill; } sen_action;
 typedef struct { uint64_t session,revision,turn,room,actor; const sen_unit* units; size_t unit_count; const sen_action* actions; size_t action_count; } sen_frame;
 typedef struct { uint64_t id,capability,actor,target; unsigned slot; } sen_command;
+/* Unified scene input: exactly one frame pointer must be non-null.
+ * Expedition facts are trusted adapter observations, flags 0/1.
+ * Empty menus are valid observations but cannot produce plans.
+ * Expedition commands have actor=slot=0; source scene identifies action kind. */
+enum { SEN_SCENE_DUNGEON=1, SEN_SCENE_LOOT=2 };
+typedef struct { uint64_t id,target; unsigned known,safe,advances_goal,visited,fits_without_discard,value; } sen_expedition_option;
+typedef struct { uint64_t session,revision,turn,room; unsigned scene; const sen_expedition_option* options; size_t option_count; } sen_expedition_frame;
+typedef struct { const sen_frame* combat; const sen_expedition_frame* expedition; } sen_scene_frame;
+SEN_API int sen_observe_scene(sen_runtime* runtime,const sen_scene_frame* frame);
+SEN_API int sen_reconcile_scene(sen_runtime* runtime,const sen_scene_frame* fresh);
+SEN_API int sen_handback_scene(sen_runtime* runtime,const sen_scene_frame* fresh);
+SEN_API int sen_poll_scene(sen_runtime* runtime,const sen_scene_frame* fresh,sen_command* output);
+SEN_API int sen_confirm_scene(sen_runtime* runtime,uint64_t command,unsigned drained,unsigned confirmed,const sen_scene_frame* after);
 SEN_API unsigned sen_abi(void);
 SEN_API sen_runtime* sen_create(uint64_t session,uint64_t campaign,const char* archive,const char* base_content);
 SEN_API void sen_destroy(sen_runtime* runtime);
@@ -43,7 +56,8 @@ SEN_API uint64_t sen_plan(sen_runtime* runtime,unsigned pace_ms);
  * Render that line visibly (e.g. in the conversation panel), then acknowledge
  * exactly that sequence. The reading interval starts at acknowledgement.
  * No acknowledgement, stale/cancelled plan or expired deadline: no dispatch.
- * Legacy sen_plan remains a timer-only development interface.
+ * Legacy sen_plan remains a combat-only timer development interface.
+ * sen_plan_visible and sen_preview_presented also support expedition scenes.
  * Tokens are session-local; discard them on runtime destruction. */
 SEN_API uint64_t sen_plan_visible(sen_runtime* runtime,unsigned pace_ms,uint64_t* sequence);
 SEN_API int sen_preview_presented(sen_runtime* runtime,uint64_t sequence);

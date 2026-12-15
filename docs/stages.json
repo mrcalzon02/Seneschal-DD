@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.30",
+  "revision": "0.1.31",
   "stages": [
     {
       "id": "SEN-01",
@@ -100,7 +100,7 @@
       "dependencies": [
         "SEN-06"
       ],
-      "status": "portable_expedition_transaction_implemented_ci_pending",
+      "status": "shared_runtime_scene_integration_implemented_ci_pending",
       "acceptance": "Complete live expedition"
     },
     {
