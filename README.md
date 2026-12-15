@@ -26,3 +26,5 @@ The [typed native bridge](docs/SEN-02-native-bridge.md) validates session-bound 
 The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded capability selections and short summaries. It is not an inference implementation. Stock mod-folder native activation remains blocked pending proof.
 
 [Native rolling context](docs/SEN-04-native-context.md) builds bounded decision requests and tracks verified experience separately from manual and uncertain outcomes. Session-local prototype only.
+
+[Native episode archive](docs/SEN-04-native-archive.md) adds normal-restart persistence and bounded scene recall to the cognitive fixture. Not a live-game or crash-safe save implementation.

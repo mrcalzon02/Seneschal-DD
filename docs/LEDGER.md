@@ -31,3 +31,6 @@ Builder SEN-B01 reconciled main at 988599a43e05f25d6a88efb6083bc5a3841fa142. Add
 
 ## Checkpoint 0.1.7 — native rolling context
 Builder SEN-B01 reconciled main at 006dc478dde05c70683509ff19f9778953610ff8. Added CognitiveSession and bounded prompt construction, two verified decisions retained, deterministic older action counts, separate manual/uncertain counters and stale request rejection. Local CTest 4/4 and Python 28/28 passed. Native context is in-memory only; no full LTM, real model or game integration. Next: durable provenance-bearing episodes and retrieval, embedded inference and stock activation proof. Rollback via ordinary revert; no database changes.
+
+## Checkpoint 0.1.8 — persistent native experience archive
+Builder SEN-B01 reconciled main at 921aab030bd829bd4bf7b3d17a8111a4aa39234f. Added campaign-scoped episode archive, normal restart recall, origin separation, canonical record validation and fail-closed automation on write failure. Local Linux CTest 5/5 and Python 28/28 passed. Optional native storage only: no power-loss guarantee, pre-dispatch journal, locking, rotation, actual game binding or learned consolidation. Next: capacity preflight/rotation, durable pending intents, native model and stock activation. Rollback through ordinary revert; preserve archive files independently. No player dependency introduced.

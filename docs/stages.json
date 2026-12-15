@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.7",
+  "revision": "0.1.8",
   "stages": [
     {
       "id": "SEN-01",
@@ -47,7 +47,7 @@
         "SEN-01",
         "SEN-03"
       ],
-      "status": "portable_native_rolling_context_fixture_verified",
+      "status": "portable_native_persistent_scene_recall_fixture_verified",
       "acceptance": "Recall, rollover, persistence and consolidation"
     },
     {

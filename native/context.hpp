@@ -1,5 +1,6 @@
 #pragma once
 #include "decision.hpp"
+#include "archive.hpp"
 #include <array>
 #include <deque>
 #include <limits>
@@ -66,12 +67,18 @@ class CognitiveSession {
     std::optional<Snapshot> state_;
     std::optional<Command> pending_;
     std::string objective_;
+    Archive* archive_; // non-owning; host keeps archive alive for the session
+    bool memory_ok_ = true;
+    void record(const Episode& e) {
+        if(archive_ && !archive_->append(e)) { memory_ok_=false; gate_.pause(); }
+    }
 public:
-    explicit CognitiveSession(std::uint64_t session):gate_(session) {}
+    explicit CognitiveSession(std::uint64_t session, Archive* archive=nullptr):gate_(session),archive_(archive) {}
+    bool memory_ok() const { return memory_ok_ && (!archive_ || archive_->healthy()); }
     const Context& memory() const { return context_; }
     Owner owner() const { return gate_.owner(); }
     bool observe(const Snapshot& s) { if (!gate_.observe(s)) return false; state_=s; return true; }
-    bool play() { return gate_.play(); }
+    bool play() { return memory_ok() && gate_.play(); }
     void pause() { gate_.pause(); }
     void takeover() { gate_.takeover(); }
     bool guide(std::string objective) {
@@ -80,23 +87,38 @@ public:
         objective_=std::move(objective); gate_.guidance_changed(); return true;
     }
     std::optional<ReasoningRequest> request(std::size_t budget=8192) const {
-        auto p=gate_.propose(); if(!p || !state_) return {};
+        auto p=gate_.propose(); if(!memory_ok() || !p || !state_) return {};
         auto text=context_.prompt(*state_,objective_,budget); if(!text) return {};
+        if(archive_) {
+            const auto from=context_.recent().empty()?std::numeric_limits<std::uint64_t>::max():context_.recent().front().revision;
+            std::string recall;
+            for(const auto& e:archive_->recall(state_->scene,state_->session,from)) {
+                recall += "Prior verified observation: session="+std::to_string(e.session)+" revision="+std::to_string(e.revision)+" kind="+Context::kind_name(e.kind)+" scene="+Context::scene_name(e.before)+"->"+Context::scene_name(e.after)+"\n";
+            }
+            // Recall is optional; never remove legal actions to fit it.
+            if(text->size()+recall.size()<=budget) *text+=recall;
+        }
         return ReasoningRequest{{*p,*state_},std::move(*text)};
     }
     std::optional<Command> accept(const ReasoningRequest& r,std::string_view output) {
-        if(!state_ || !(r.decision.snapshot==*state_)) return {};
+        if(!memory_ok() || !state_ || !(r.decision.snapshot==*state_)) return {};
         auto c=accept_choice(gate_,r.decision,output); if(c) pending_=c; return c;
     }
     bool settle(const Receipt& r) {
         if(!pending_ || !state_) return false;
         if(gate_.settle(r)) {
-            context_.verified(*pending_,*state_,r.after); pending_.reset(); state_=r.after; return true;
+            context_.verified(*pending_,*state_,r.after);
+            record({pending_->session,pending_->id,r.after.revision,pending_->action.actor,pending_->action.target,Origin::verified,pending_->action.kind,state_->scene,r.after.scene});
+            pending_.reset(); state_=r.after; return true;
         }
-        if(gate_.uncertain()) { context_.uncertain(); pending_.reset(); }
+        if(gate_.uncertain()) {
+            context_.uncertain();
+            record({pending_->session,pending_->id,state_->revision,pending_->action.actor,pending_->action.target,Origin::uncertain,pending_->action.kind,state_->scene,Scene::unknown});
+            pending_.reset();
+        }
         return false;
     }
     bool reconcile(const Snapshot& s) { if(!gate_.reconcile(s)) return false; state_=s; return true; }
-    bool handback(const Snapshot& s) { if(!gate_.handback(s)) return false; state_=s; context_.human(); return true; }
+    bool handback(const Snapshot& s) { if(!gate_.handback(s)) return false; state_=s; context_.human(); record({s.session,0,s.revision,0,0,Origin::human,Kind::combat_skill,s.scene,s.scene}); return true; }
 };
 } // namespace seneschal
