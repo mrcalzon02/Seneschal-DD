@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "product": "Darkest Dungeon I Steam Workshop mod",
+  "state": "blocked_unverified_stock_execution_entrypoint",
+  "baseline_build": 27064903,
+  "prior_commit": "415ef40e76d68535118dac6dad4d08c3701181f7",
+  "distribution": {
+    "single_workshop_item": true,
+    "game_process_only": true,
+    "external_dependencies": false,
+    "additional_installation": false,
+    "root_changes": false,
+    "offline": true,
+    "tts": false,
+    "weight_bytes_exclusive_max": 1000000000
+  },
+  "gates": [
+    {
+      "id": "W0",
+      "status": "blocked",
+      "required": "Documented supported entry point; visible runtime-generated message in clean game from ordinary mod activation; disabled control"
+    },
+    {
+      "id": "W1",
+      "status": "not_started",
+      "required": "One verified legal action and exclusive manual takeover"
+    },
+    {
+      "id": "W2",
+      "status": "not_started",
+      "required": "In-game Blackcraft narrator bubble and system-font operator chat with fade"
+    },
+    {
+      "id": "W3",
+      "status": "not_started",
+      "required": "Embedded autonomous policy, memory and complete campaign loop"
+    },
+    {
+      "id": "W4",
+      "status": "not_started",
+      "required": "Single Workshop package clean install and physical headed acceptance"
+    }
+  ],
+  "release_allowed": false
+}
