@@ -20,5 +20,10 @@ int main(){
     CHECK(ui.submit(c,"/manual"));CHECK(c.owner()==Owner::human);CHECK(!ui.submit(c,"/play"));
     for(int i=0;i<200;++i) CHECK(ui.narrate("Narration",t,1s));
     CHECK(ui.history().size()==128);CHECK(ui.history().back().channel==Observer::Channel::narrator);
+    CHECK(ui.next(0)==&ui.history().front());CHECK(ui.next(0)->sequence>1);
+    auto previous=ui.history().back().sequence;
+    CHECK(!ui.next(previous));ui.notice("Action confirmed.");
+    CHECK(ui.next(previous)->sequence==previous+1);CHECK(ui.next(previous)->channel==Observer::Channel::system);
+    CHECK(ui.history().size()==128);ui.notice("bad\ntext");CHECK(!ui.next(previous+1));
     std::cout<<"observer presentation fixtures passed\n";
 }

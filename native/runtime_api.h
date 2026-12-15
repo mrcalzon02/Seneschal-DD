@@ -44,6 +44,12 @@ SEN_API int sen_poll(sen_runtime* runtime,const sen_frame* fresh,sen_command* ou
 SEN_API int sen_confirm(sen_runtime* runtime,uint64_t command,unsigned drained,unsigned confirmed,const sen_frame* after);
 /* Returns 1 when the narrator bubble exists, with alpha and UTF-8 text. */
 SEN_API int sen_bubble(sen_runtime* runtime,char* text,size_t capacity,float* opacity);
+/* Bounded session-local conversation history. Return next sequence > after,
+ * or 0 (no line, bad arguments, or insufficient capacity). Start at 0.
+ * A sequence gap means older lines were evicted; reset cursor on new runtime.
+ * On failure output buffers are unchanged. Channels select renderer fonts. */
+enum { SEN_LOG_NARRATOR=0, SEN_LOG_OPERATOR=1, SEN_LOG_SYSTEM=2 };
+SEN_API uint64_t sen_log_next(sen_runtime* runtime,uint64_t after,unsigned* channel,char* text,size_t capacity);
 #ifdef __cplusplus
 }
 #endif

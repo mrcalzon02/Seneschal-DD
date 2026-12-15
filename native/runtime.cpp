@@ -35,6 +35,24 @@ Frame convert(const sen_frame* f) {
     }
     return x;
 }
+// Use raw catalogue identifiers until the trusted localization adapter exists.
+// Describe visible observations, not invented model reasoning or action success.
+std::string display_id(std::string value) {
+    for(char& ch:value) {
+        auto u=static_cast<unsigned char>(ch);
+        if(u<32 || u>126) ch='?';
+    }
+    return value;
+}
+std::string describe(const Frame& frame,std::uint64_t id) {
+    auto a=std::find_if(frame.snapshot.legal.begin(),frame.snapshot.legal.end(),[&](const Action& x){return x.id==id;});
+    auto b=std::find_if(frame.bindings.begin(),frame.bindings.end(),[&](const SkillBinding& x){return x.capability==id;});
+    if(a==frame.snapshot.legal.end() || b==frame.bindings.end()) return "Prototype policy proposes action "+std::to_string(id)+".";
+    auto u=std::find_if(frame.combat.units.begin(),frame.combat.units.end(),[&](const VisibleUnit& x){return x.id==a->target;});
+    std::string result="Plan: "+display_id(std::get<0>(b->key))+" uses "+display_id(std::get<1>(b->key));
+    if(u!=frame.combat.units.end()) result+=" on "+std::string(u->side==Side::enemy?"enemy":"ally")+" rank "+std::to_string(u->rank)+" ("+std::to_string(u->hp)+"/"+std::to_string(u->max_hp)+" HP)";
+    return result+". Highest prototype score; outcome not yet confirmed.";
+}
 }
 struct sen_runtime {
     Archive archive;
@@ -90,7 +108,9 @@ int sen_reconcile(sen_runtime* r,const sen_frame* fresh) {
         auto x=convert(fresh);
         bool ok=r->session.recovery_required()?r->session.recover_archive(x.snapshot):r->session.reconcile(x.snapshot);
         if(!ok) return 0;
-        r->cancel();r->frame=std::move(x);return 1;
+        r->cancel();r->frame=std::move(x);
+        r->observer.notice("Recovery acknowledged; old action remains uncertain.");
+        return 1;
     } catch(...) { r->fail();return 0; }
 }
 int sen_handback(sen_runtime* r,const sen_frame* fresh) {
@@ -100,7 +120,9 @@ int sen_handback(sen_runtime* r,const sen_frame* fresh) {
         auto x=convert(fresh);
         if(!r->session.handback(x.snapshot)) return 0;
         r->cancel();r->frame=std::move(x);
-        return r->session.memory_ok()?1:0;
+        if(!r->session.memory_ok()) { r->observer.notice("Memory fault; autonomous play unavailable."); return 0; }
+        r->observer.notice("Handback complete. Paused until Play.");
+        return 1;
     } catch(...) { r->fail();return 0; }
 }
 uint64_t sen_plan(sen_runtime* r,unsigned pace) {
@@ -114,7 +136,7 @@ uint64_t sen_plan(sen_runtime* r,unsigned pace) {
         auto scores=score_probe(plan->features(),p);
         if(!scores || plan->score(*scores,t)!=RankedTurn::State::preview) return 0;
         auto id=plan->preview();if(!id) return 0;
-        r->observer.narrate("Prototype policy proposes action "+std::to_string(*id)+".",t,std::chrono::milliseconds(pace));
+        if(!r->observer.narrate(describe(x,*id),t,std::chrono::milliseconds(pace))) return 0;
         r->turn.emplace(std::move(*plan)); return *id;
     } catch(...) { r->fail();return 0; }
 }
@@ -122,7 +144,12 @@ int sen_poll(sen_runtime* r,const sen_frame* fresh,sen_command* output) {
     if(!r || !r->turn || r->pending || !output) return 0;
     try { auto x=convert(fresh);
         auto command=r->turn->accept(r->session,r->catalogue,x.snapshot,x.combat,x.bindings,RankedTurn::Clock::now());
-        if(!command) { if(r->turn->state()!=RankedTurn::State::preview) r->cancel();return 0; }
+        if(!command) {
+            if(r->turn->state()!=RankedTurn::State::preview) {
+                r->cancel();r->observer.notice("Plan discarded; observation or ownership no longer valid.");
+            }
+            return 0;
+        }
         r->pending=*command;r->turn.reset();r->frame=std::move(x);
         *output={command->id,command->action.id,command->action.actor,command->action.target,command->action.slot};return 1;
     } catch(...) { r->fail();return 0; }
@@ -132,8 +159,26 @@ int sen_confirm(sen_runtime* r,uint64_t command,unsigned drained,unsigned confir
     try { auto x=convert(after);auto c=*r->pending;
         bool ok=r->session.settle({c.id,c.session,c.action,true,confirmed!=0,x.snapshot});
         r->pending.reset();r->frame.reset();
-        if(ok) r->frame=std::move(x);else r->fail();return ok;
+        if(ok) {
+            r->frame=std::move(x);
+            r->observer.notice(r->session.memory_ok()?"Action confirmed by game adapter.":"Action confirmed, but memory write failed; paused.");
+        } else {
+            r->fail();r->observer.notice("Action outcome uncertain; manual recovery required.");
+        }
+        return ok;
     } catch(...) { r->fail();return 0; }
+}
+uint64_t sen_log_next(sen_runtime* r,uint64_t after,unsigned* channel,char* text,size_t capacity) {
+    if(!r || !channel || !text || !capacity) return 0;
+    try {
+        auto line=r->observer.next(after);
+        if(!line || line->text.size()>=capacity) return 0;
+        unsigned value=SEN_LOG_SYSTEM;
+        if(line->channel==Observer::Channel::narrator) value=SEN_LOG_NARRATOR;
+        else if(line->channel==Observer::Channel::operator_text) value=SEN_LOG_OPERATOR;
+        std::memcpy(text,line->text.c_str(),line->text.size()+1);
+        *channel=value;return line->sequence;
+    } catch(...) {return 0;}
 }
 int sen_bubble(sen_runtime* r,char* text,size_t capacity,float* opacity) {
     if(!r || !text || !capacity || !opacity) return 0;

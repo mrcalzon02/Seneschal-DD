@@ -9,10 +9,11 @@ class Observer {
 public:
     using Clock=std::chrono::steady_clock;
     enum class Channel { narrator, operator_text, system };
-    struct Line { Channel channel; std::string text; };
+    struct Line { Channel channel; std::string text; std::uint64_t sequence; };
     struct Bubble { std::string text; float opacity; };
 private:
     std::deque<Line> log_;
+    std::uint64_t sequence_=0;
     std::string bubble_;
     Clock::time_point start_{};
     std::chrono::milliseconds hold_{1500};
@@ -20,13 +21,23 @@ private:
         return !s.empty() && s.size()<=500 && std::all_of(s.begin(),s.end(),[](unsigned char c){return c>=32 && c<=126;});
     }
     void append(Channel channel,std::string text) {
-        if(log_.size()==128) log_.pop_front();
-        log_.push_back({channel,std::move(text)});
+        if(sequence_==std::numeric_limits<std::uint64_t>::max()) return;
+        log_.push_back({channel,std::move(text),sequence_+1});
+        ++sequence_;
+        if(log_.size()>128) log_.pop_front();
     }
 public:
     bool narrate(std::string text,Clock::time_point now,std::chrono::milliseconds hold) {
         if(!valid(text)||hold.count()<0||hold>std::chrono::seconds(5)) return false;
         append(Channel::narrator,text); bubble_=std::move(text); start_=now; hold_=hold; return true;
+    }
+    // Presentation errors must not change already-settled gameplay outcomes.
+    void notice(std::string_view text) noexcept {
+        try { if(valid(text)) append(Channel::system,std::string(text)); } catch(...) {}
+    }
+    const Line* next(std::uint64_t after) const {
+        auto it=std::find_if(log_.begin(),log_.end(),[&](const Line& line){return line.sequence>after;});
+        return it==log_.end()?nullptr:&*it;
     }
     void dismiss() { bubble_.clear(); }
     std::optional<Bubble> bubble(Clock::time_point now) const {

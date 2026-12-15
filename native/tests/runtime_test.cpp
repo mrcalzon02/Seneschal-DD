@@ -18,9 +18,17 @@ int main(){
     sen_frame frame{12,1,1,1,1,units,2,actions,2};sen_command command{};
     CHECK(sen_observe(r,&frame));CHECK(!sen_plan(r,0));CHECK(sen_operator(r,"/play"));
     CHECK(sen_plan(r,0)==7);char text[256];float alpha=0;CHECK(sen_bubble(r,text,sizeof(text),&alpha));
+    CHECK(std::string(text).find("astral uses nova on enemy rank 1 (4/10 HP)")!=std::string::npos);
+    unsigned channel=99;char tiny[1]={'X'};
+    CHECK(!sen_log_next(r,0,&channel,tiny,sizeof(tiny)));CHECK(channel==99 && tiny[0]=='X');
+    CHECK(sen_log_next(r,0,&channel,text,sizeof(text))==1);CHECK(channel==SEN_LOG_OPERATOR && std::string(text)=="/play");
+    CHECK(sen_log_next(r,1,&channel,text,sizeof(text))==2);CHECK(channel==SEN_LOG_SYSTEM);
+    CHECK(sen_log_next(r,2,&channel,text,sizeof(text))==3);CHECK(channel==SEN_LOG_NARRATOR);
+    CHECK(!sen_log_next(r,3,&channel,text,sizeof(text)));
     CHECK(sen_poll(r,&frame,&command));CHECK(command.capability==7);CHECK(!sen_poll(r,&frame,&command));
     CHECK(!sen_confirm(r,command.id,0,1,&frame));++frame.revision;++frame.turn;
     CHECK(sen_confirm(r,command.id,1,1,&frame));
+    CHECK(sen_log_next(r,3,&channel,text,sizeof(text))==4);CHECK(channel==SEN_LOG_SYSTEM && std::string(text).find("confirmed")!=std::string::npos);
     CHECK(sen_plan(r,0)==7);CHECK(sen_operator(r,"/pause"));CHECK(!sen_poll(r,&frame,&command));
     CHECK(sen_operator(r,"/play"));CHECK(sen_operator(r,"Preserve the hero"));CHECK(!sen_plan(r,0));
     CHECK(sen_operator(r,"/clear"));CHECK(sen_plan(r,0)==7);units[1].hp=3;CHECK(!sen_poll(r,&frame,&command));
@@ -48,5 +56,14 @@ int main(){
     CHECK(sen_operator(r,"/manual"));CHECK(!sen_handback(r,&frame));
     CHECK(sen_reconcile(r,&frame));CHECK(sen_handback(r,&frame));
     CHECK(sen_status(r)==SEN_PAUSED);CHECK(!sen_plan(r,0));
+    bool recovered=false,handed_back=false;uint64_t cursor=0;
+    while(auto next=sen_log_next(r,cursor,&channel,text,sizeof(text))) {
+        CHECK(next==cursor+1);cursor=next;
+        if(channel==SEN_LOG_SYSTEM) {
+            recovered|=std::string(text).find("Recovery acknowledged")!=std::string::npos;
+            handed_back|=std::string(text).find("Handback complete")!=std::string::npos;
+        }
+    }
+    CHECK(recovered && handed_back);
     sen_destroy(r);fs::remove_all(d);std::cout<<"Native shared runtime ABI smoke passed\n";
 }
