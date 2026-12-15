@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(seneschal_native_control LANGUAGES CXX)
+enable_testing()
+add_executable(control_test tests/control_test.cpp)
+target_include_directories(control_test PRIVATE .)
+target_compile_features(control_test PRIVATE cxx_std_17)
+add_test(NAME native_control COMMAND control_test)
