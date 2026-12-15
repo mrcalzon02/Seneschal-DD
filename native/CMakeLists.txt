@@ -90,3 +90,8 @@ add_executable(observer_test tests/observer_test.cpp)
 target_include_directories(observer_test PRIVATE .)
 target_compile_features(observer_test PRIVATE cxx_std_17)
 add_test(NAME native_observer COMMAND observer_test)
+
+add_executable(expedition_test tests/expedition_test.cpp)
+target_include_directories(expedition_test PRIVATE .)
+target_compile_features(expedition_test PRIVATE cxx_std_17)
+add_test(NAME native_expedition COMMAND expedition_test)

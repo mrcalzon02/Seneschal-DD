@@ -91,10 +91,11 @@ public:
     }
     // Numeric rankers do not consume prose or unrestricted operator objectives.
     // Require a durable intent journal for this autonomous path.
-    std::optional<ReasoningRequest> numeric_request() const {
+    std::optional<ReasoningRequest> numeric_request(Scene scene=Scene::combat) const {
+        if(scene!=Scene::combat && scene!=Scene::dungeon && scene!=Scene::loot) return {};
         auto p=gate_.propose();
         if(!archive_ || !memory_ok() || !archive_has_capacity() || !p || !state_ ||
-           !objective_.empty() || state_->scene!=Scene::combat || state_->legal.empty()) return {};
+           !objective_.empty() || state_->scene!=scene || state_->legal.empty()) return {};
         return ReasoningRequest{{*p,*state_},{}};
     }
     std::optional<ReasoningRequest> request(std::size_t budget=8192) const {
