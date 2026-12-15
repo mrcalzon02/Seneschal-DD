@@ -98,7 +98,7 @@ class PackageTests(unittest.TestCase):
         self.rejects('Unknown', change=lambda m: m['files'][0]['roles'].append('downloader'))
 
     def test_file_parent(self):
-        self.rejects('parent directory', extra=[('Seneschal/project.xml/extra', b'x')])
+        self.rejects('parent directory', extra=[('Seneschal/project.xml/extra.txt', b'x')])
 
 
 if __name__ == '__main__':
