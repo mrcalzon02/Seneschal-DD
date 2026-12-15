@@ -30,3 +30,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Native episode archive](docs/SEN-04-native-archive.md) adds normal-restart persistence and bounded scene recall to the cognitive fixture. Not a live-game or crash-safe save implementation.
 
 [Native intent journal](docs/SEN-04-native-journal.md) adds pre-dispatch persistence and explicit recovery after interrupted sessions; rotation and OS-level durable sync remain outstanding.
+
+[Bounded policy](docs/SEN-03-bounded-policy.md) adds a native branch selector and direct action-score selection. Structured state encoding, trained inference and measured model latency remain outstanding.

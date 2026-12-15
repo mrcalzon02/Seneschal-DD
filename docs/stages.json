@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.9",
+  "revision": "0.1.10",
   "stages": [
     {
       "id": "SEN-01",
@@ -38,7 +38,15 @@
         "SEN-01"
       ],
       "status": "native_decision_boundary_fixture_verified",
-      "acceptance": "Bundled native inference and tokenizer; offline; neural weights <1,000,000,000 bytes; no separate runtime"
+      "acceptance": "Bundled native inference and tokenizer; offline; neural weights <1,000,000,000 bytes; no separate runtime",
+      "subgates": [
+        {
+          "id": "SEN-03B",
+          "priority": "P0",
+          "status": "bounded_selection_fixture_verified",
+          "acceptance": "Typed visible state, legal mask, embedded one-pass ranking or bounded branch inference, measured latency and choice accuracy; cancellation and HOLD"
+        }
+      ]
     },
     {
       "id": "SEN-04",
@@ -57,7 +65,7 @@
         "SEN-01",
         "SEN-02"
       ],
-      "status": "planned",
+      "status": "routing_foundation_prototype",
       "acceptance": "Verified composite skill"
     },
     {
@@ -159,7 +167,8 @@
       "SEN-02A",
       "SEN-03",
       "SEN-12",
-      "SEN-12A"
+      "SEN-12A",
+      "SEN-03B"
     ]
   }
 }
