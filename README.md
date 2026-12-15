@@ -32,3 +32,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Native intent journal](docs/SEN-04-native-journal.md) adds pre-dispatch persistence and explicit recovery after interrupted sessions; rotation and OS-level durable sync remain outstanding.
 
 [Bounded policy](docs/SEN-03-bounded-policy.md) adds a native branch selector and direct action-score selection. Structured state encoding, trained inference and measured model latency remain outstanding.
+
+[Structured combat features](docs/SEN-03-combat-features.md) add a native numerical encoder and untrained linear scoring probe. Synthetic fixture only, no model or live game integration.

@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.10",
+  "revision": "0.1.11",
   "stages": [
     {
       "id": "SEN-01",
@@ -43,7 +43,7 @@
         {
           "id": "SEN-03B",
           "priority": "P0",
-          "status": "bounded_selection_fixture_verified",
+          "status": "combat_feature_and_bounded_selection_fixture_verified",
           "acceptance": "Typed visible state, legal mask, embedded one-pass ranking or bounded branch inference, measured latency and choice accuracy; cancellation and HOLD"
         }
       ]
@@ -77,7 +77,7 @@
         "SEN-04",
         "SEN-05"
       ],
-      "status": "planned",
+      "status": "combat_feature_encoder_fixture_verified",
       "acceptance": "Live controlled encounters"
     },
     {
