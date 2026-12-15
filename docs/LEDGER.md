@@ -43,3 +43,6 @@ Builder SEN-B01 reconciled main at 81f9ea5eaeef70ee93cd57ba47c11e0c1ff2b36b. Add
 
 ## Checkpoint 0.1.11 — structured combat features
 Builder SEN-B01 reconciled main at 6a3e14f40eac2479d1b375b7f0f0f7d0a2551e9d. Added 17-feature combat encoder and untrained linear score probe. Standalone Linux fixture passed with strict compiler warnings; synthetic 256-action encoding/scoring mean 68.9218 us over 1000 repetitions. Not neural latency. Full prior regression suite and CMake not rerun; direct Git DNS failed, connector publication used. No live game data, training, activation or player dependency changes. Next: extend tactical features and train/evaluate compact ranker. Rollback ordinary revert; no database changes.
+
+## Checkpoint 0.1.12 — dynamic content catalogue
+Builder SEN-B01 reconciled main at 53aad2878aff8076ea5301e2d75dacad957faa7a. Added native hero combat-skill file reader, supplied-order whole-file override, provenance and localization callback with key verified in pinned upstream. Standalone C++17 fixture passed with strict warnings. No actual mod discovery, installed game fixture, compiled localization resolver or full regression run. Plan extended for active modded content. Rollback ordinary revert; no database changes. No additional player dependencies.

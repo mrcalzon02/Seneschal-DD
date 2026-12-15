@@ -34,3 +34,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Bounded policy](docs/SEN-03-bounded-policy.md) adds a native branch selector and direct action-score selection. Structured state encoding, trained inference and measured model latency remain outstanding.
 
 [Structured combat features](docs/SEN-03-combat-features.md) add a native numerical encoder and untrained linear scoring probe. Synthetic fixture only, no model or live game integration.
+
+[Dynamic content catalogue](docs/SEN-05-content-catalog.md): native hero-skill file reader and effective localization callback prototype. Active mod discovery and live localization remain unimplemented.

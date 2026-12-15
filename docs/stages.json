@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.11",
+  "revision": "0.1.12",
   "stages": [
     {
       "id": "SEN-01",
@@ -65,8 +65,16 @@
         "SEN-01",
         "SEN-02"
       ],
-      "status": "routing_foundation_prototype",
-      "acceptance": "Verified composite skill"
+      "status": "native_content_catalog_fixture_verified",
+      "acceptance": "Verified composite skill",
+      "subgates": [
+        {
+          "id": "SEN-05B",
+          "priority": "P1",
+          "status": "hero_skill_reader_and_localization_callback_fixture_verified",
+          "acceptance": "Read active base/DLC/local/Workshop definitions, verify precedence, resolve effective localization, handle unknown mechanics and test modded campaigns"
+        }
+      ]
     },
     {
       "id": "SEN-06",
