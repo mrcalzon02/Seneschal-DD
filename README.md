@@ -24,3 +24,5 @@ Native C++17 development foundation: see [native control specification](docs/SEN
 The [typed native bridge](docs/SEN-02-native-bridge.md) validates session-bound capabilities and receipts against synthetic combat, navigation and loot fixtures. No live game adapter yet.
 
 The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded capability selections and short summaries. It is not an inference implementation. Stock mod-folder native activation remains blocked pending proof.
+
+[Native rolling context](docs/SEN-04-native-context.md) builds bounded decision requests and tracks verified experience separately from manual and uncertain outcomes. Session-local prototype only.

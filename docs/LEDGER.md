@@ -28,3 +28,6 @@ Builder SEN-B01 reconciled main at f7e76085cfcfe0303eeda290df129f3e2743e319. Add
 
 ## Checkpoint 0.1.6 — native model output boundary and source audit
 Builder SEN-B01 reconciled main at 988599a43e05f25d6a88efb6083bc5a3841fa142. Added native decision parser and acceptance tests, expanded upstream combat/loot/map source inventory, recorded provisional 0.6B model candidate and activation evidence. Local CTest 3/3 and Python 28/28 passed. No actual model or game integration; native loader remains a critical blocker with no supported stock activation path identified. No external player dependencies introduced. Next: clean-game activation feasibility and actual embedded model evaluation. Rollback by ordinary revert; no database changes.
+
+## Checkpoint 0.1.7 — native rolling context
+Builder SEN-B01 reconciled main at 006dc478dde05c70683509ff19f9778953610ff8. Added CognitiveSession and bounded prompt construction, two verified decisions retained, deterministic older action counts, separate manual/uncertain counters and stale request rejection. Local CTest 4/4 and Python 28/28 passed. Native context is in-memory only; no full LTM, real model or game integration. Next: durable provenance-bearing episodes and retrieval, embedded inference and stock activation proof. Rollback via ordinary revert; no database changes.

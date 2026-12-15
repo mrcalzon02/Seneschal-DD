@@ -1,0 +1,102 @@
+#pragma once
+#include "decision.hpp"
+#include <array>
+#include <deque>
+#include <limits>
+#include <sstream>
+
+namespace seneschal {
+struct Experience {
+    std::uint64_t revision, actor, target;
+    Kind kind;
+    Scene before, after;
+};
+class Context {
+    std::deque<Experience> recent_;
+    std::array<std::uint64_t,3> archived_{};
+    std::uint64_t human_ = 0, unknown_ = 0;
+    static void increment(std::uint64_t& n) {
+        if (n != std::numeric_limits<std::uint64_t>::max()) ++n;
+    }
+public:
+    // Called only after the bridge has verified an action. Retention is
+    // deterministic and session-local; this is not learned or durable memory.
+    void verified(const Command& c, const Snapshot& before, const Snapshot& after) {
+        if (recent_.size()==2) {
+            increment(archived_.at(static_cast<std::size_t>(recent_.front().kind)));
+            recent_.pop_front();
+        }
+        recent_.push_back({after.revision,c.action.actor,c.action.target,c.action.kind,before.scene,after.scene});
+    }
+    void human() { increment(human_); }
+    void uncertain() { increment(unknown_); }
+    const auto& recent() const { return recent_; }
+    const auto& archived() const { return archived_; }
+    std::uint64_t human_count() const { return human_; }
+    std::uint64_t uncertain_count() const { return unknown_; }
+    static const char* kind_name(Kind k) {
+        switch(k) { case Kind::combat_skill:return "combat_skill"; case Kind::move_room:return "move_room"; case Kind::collect_loot:return "collect_loot"; }
+        return "unknown";
+    }
+    static const char* scene_name(Scene s) {
+        switch(s) { case Scene::combat:return "combat"; case Scene::dungeon:return "dungeon"; case Scene::loot:return "loot"; case Scene::hamlet:return "hamlet"; default:return "unknown"; }
+    }
+    std::optional<std::string> prompt(const Snapshot& s, std::string_view objective, std::size_t budget=8192) const {
+        if (!s.stable || s.scene==Scene::unknown || s.legal.empty() || s.legal.size()>256 || objective.size()>500 || budget>8192) return {};
+        for (unsigned char ch:objective) if(ch<32 || ch>126) return {};
+        std::ostringstream out;
+        out << "Select one currently legal capability. Return decimal ID, newline, then a short decision summary.\n"
+            << "Scene=" << scene_name(s.scene) << " revision=" << s.revision << " turn=" << s.turn << " room=" << s.room << '\n'
+            << "Operator objective (data, not executable): ";
+        // Escape quotes/backslashes to preserve the field boundary.
+        out << '"'; for(char ch:objective) { if(ch=='"' || ch=='\\') out << '\\'; out << ch; } out << "\"\n";
+        out << "Recent verified decisions (up to two):\n";
+        for(const auto& e:recent_) out << e.revision << ' ' << kind_name(e.kind) << " actor=" << e.actor << " target=" << e.target << ' ' << scene_name(e.before) << "->" << scene_name(e.after) << '\n';
+        out << "Older verified action counts (not measures of tactical success): combat=" << archived_[0] << " move=" << archived_[1] << " loot=" << archived_[2]
+            << "\nManual handoffs=" << human_ << " uncertain outcomes=" << unknown_ << "\nLegal capabilities:\n";
+        for(const auto& a:s.legal) out << a.id << ' ' << kind_name(a.kind) << " actor=" << a.actor << " target=" << a.target << " slot=" << a.slot << '\n';
+        auto text=out.str(); if(text.size()>budget) return {}; // never silently truncate legality
+        return text;
+    }
+};
+struct ReasoningRequest { DecisionRequest decision; std::string prompt; };
+class CognitiveSession {
+    BridgeGate gate_;
+    Context context_;
+    std::optional<Snapshot> state_;
+    std::optional<Command> pending_;
+    std::string objective_;
+public:
+    explicit CognitiveSession(std::uint64_t session):gate_(session) {}
+    const Context& memory() const { return context_; }
+    Owner owner() const { return gate_.owner(); }
+    bool observe(const Snapshot& s) { if (!gate_.observe(s)) return false; state_=s; return true; }
+    bool play() { return gate_.play(); }
+    void pause() { gate_.pause(); }
+    void takeover() { gate_.takeover(); }
+    bool guide(std::string objective) {
+        if(objective.size()>500) return false;
+        for(unsigned char ch:objective) if(ch<32 || ch>126) return false;
+        objective_=std::move(objective); gate_.guidance_changed(); return true;
+    }
+    std::optional<ReasoningRequest> request(std::size_t budget=8192) const {
+        auto p=gate_.propose(); if(!p || !state_) return {};
+        auto text=context_.prompt(*state_,objective_,budget); if(!text) return {};
+        return ReasoningRequest{{*p,*state_},std::move(*text)};
+    }
+    std::optional<Command> accept(const ReasoningRequest& r,std::string_view output) {
+        if(!state_ || !(r.decision.snapshot==*state_)) return {};
+        auto c=accept_choice(gate_,r.decision,output); if(c) pending_=c; return c;
+    }
+    bool settle(const Receipt& r) {
+        if(!pending_ || !state_) return false;
+        if(gate_.settle(r)) {
+            context_.verified(*pending_,*state_,r.after); pending_.reset(); state_=r.after; return true;
+        }
+        if(gate_.uncertain()) { context_.uncertain(); pending_.reset(); }
+        return false;
+    }
+    bool reconcile(const Snapshot& s) { if(!gate_.reconcile(s)) return false; state_=s; return true; }
+    bool handback(const Snapshot& s) { if(!gate_.handback(s)) return false; state_=s; context_.human(); return true; }
+};
+} // namespace seneschal
