@@ -28,7 +28,7 @@ private:
     }
 public:
     bool narrate(std::string text,Clock::time_point now,std::chrono::milliseconds hold) {
-        if(!valid(text)||hold.count()<0||hold>std::chrono::seconds(5)) return false;
+        if(!valid(text)||hold.count()<0||hold>std::chrono::seconds(5)||sequence_==std::numeric_limits<std::uint64_t>::max()) return false;
         append(Channel::narrator,text); bubble_=std::move(text); start_=now; hold_=hold; return true;
     }
     // Presentation errors must not change already-settled gameplay outcomes.

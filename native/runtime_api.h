@@ -35,10 +35,18 @@ SEN_API int sen_handback(sen_runtime* runtime,const sen_frame* fresh);
 /* Bit flags for renderer controls. A flight must drain before human input.
  * Zero denotes an invalid runtime. These are additive ABI 1 exports. */
 enum { SEN_PAUSED=1, SEN_AI=2, SEN_HUMAN=4, SEN_PENDING=8,
-       SEN_RECOVERY=16, SEN_MEMORY_FAULT=32 };
+       SEN_RECOVERY=16, SEN_MEMORY_FAULT=32, SEN_AWAITING_PRESENTATION=64 };
 SEN_API unsigned sen_status(sen_runtime* runtime);
 /* Prototype deterministic linear policy, NOT trained neural inference. */
 SEN_API uint64_t sen_plan(sen_runtime* runtime,unsigned pace_ms);
+/* Renderer path: return capability and write its narrator log sequence on success.
+ * Render that line visibly (e.g. in the conversation panel), then acknowledge
+ * exactly that sequence. The reading interval starts at acknowledgement.
+ * No acknowledgement, stale/cancelled plan or expired deadline: no dispatch.
+ * Legacy sen_plan remains a timer-only development interface.
+ * Tokens are session-local; discard them on runtime destruction. */
+SEN_API uint64_t sen_plan_visible(sen_runtime* runtime,unsigned pace_ms,uint64_t* sequence);
+SEN_API int sen_preview_presented(sen_runtime* runtime,uint64_t sequence);
 /* Returns 1 and a journaled command only when ready; 0 otherwise. */
 SEN_API int sen_poll(sen_runtime* runtime,const sen_frame* fresh,sen_command* output);
 SEN_API int sen_confirm(sen_runtime* runtime,uint64_t command,unsigned drained,unsigned confirmed,const sen_frame* after);

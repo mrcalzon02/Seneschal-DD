@@ -62,8 +62,9 @@ struct sen_runtime {
     std::optional<Frame> frame;
     std::optional<RankedTurn> turn;
     std::optional<Command> pending;
+    uint64_t presentation_token=0;
     sen_runtime(uint64_t s,uint64_t c,const std::filesystem::path& path):archive(path,c),session(s,&archive) {}
-    void cancel() { if(turn) turn->cancel(); turn.reset(); observer.dismiss(); }
+    void cancel() { if(turn) turn->cancel(); turn.reset(); presentation_token=0; observer.dismiss(); }
     void fail() { cancel(); session.pause(); }
 };
 extern "C" {
@@ -98,6 +99,7 @@ unsigned sen_status(sen_runtime* r) {
         case Owner::human: status=SEN_HUMAN; break;
     }
     if(r->pending) status|=SEN_PENDING;
+    if(r->turn && r->turn->awaiting_presentation()) status|=SEN_AWAITING_PRESENTATION;
     if(r->session.uncertain() || (!r->pending && r->session.recovery_required())) status|=SEN_RECOVERY;
     if(!r->session.memory_ok()) status|=SEN_MEMORY_FAULT;
     return status;
@@ -125,7 +127,7 @@ int sen_handback(sen_runtime* r,const sen_frame* fresh) {
         return 1;
     } catch(...) { r->fail();return 0; }
 }
-uint64_t sen_plan(sen_runtime* r,unsigned pace) {
+static uint64_t plan_impl(sen_runtime* r,unsigned pace,uint64_t* sequence) {
     if(!r || !r->frame || r->pending || r->turn || pace>5000) return 0;
     try {
         const auto& x=*r->frame; auto t=RankedTurn::Clock::now();
@@ -134,11 +136,30 @@ uint64_t sen_plan(sen_runtime* r,unsigned pace) {
         LinearProbe p{}; p.hold=0.15f;p.bias=-0.1f;
         p.weights[skill_damage]=0.6f;p.weights[skill_heal]=0.5f;p.weights[target_enemy]=0.1f;p.weights[target_hp]=-0.4f;
         auto scores=score_probe(plan->features(),p);
-        if(!scores || plan->score(*scores,t)!=RankedTurn::State::preview) return 0;
+        if(!scores || plan->score(*scores,t,sequence!=nullptr)!=RankedTurn::State::preview) return 0;
         auto id=plan->preview();if(!id) return 0;
         if(!r->observer.narrate(describe(x,*id),t,std::chrono::milliseconds(pace))) return 0;
-        r->turn.emplace(std::move(*plan)); return *id;
+        r->turn.emplace(std::move(*plan));
+        if(sequence) {
+            r->presentation_token=r->observer.history().back().sequence;
+            *sequence=r->presentation_token;
+        }
+        return *id;
     } catch(...) { r->fail();return 0; }
+}
+uint64_t sen_plan(sen_runtime* r,unsigned pace) { return plan_impl(r,pace,nullptr); }
+uint64_t sen_plan_visible(sen_runtime* r,unsigned pace,uint64_t* sequence) {
+    if(!sequence) return 0;
+    return plan_impl(r,pace,sequence);
+}
+int sen_preview_presented(sen_runtime* r,uint64_t sequence) {
+    if(!r || !sequence || sequence!=r->presentation_token || !r->turn ||
+       !r->turn->awaiting_presentation()) return 0;
+    if(!r->turn->presented(RankedTurn::Clock::now())) {
+        r->cancel();r->observer.notice("Presentation deadline expired; plan discarded.");
+        return 0;
+    }
+    return 1;
 }
 int sen_poll(sen_runtime* r,const sen_frame* fresh,sen_command* output) {
     if(!r || !r->turn || r->pending || !output) return 0;
@@ -150,7 +171,7 @@ int sen_poll(sen_runtime* r,const sen_frame* fresh,sen_command* output) {
             }
             return 0;
         }
-        r->pending=*command;r->turn.reset();r->frame=std::move(x);
+        r->pending=*command;r->turn.reset();r->presentation_token=0;r->frame=std::move(x);
         *output={command->id,command->action.id,command->action.actor,command->action.target,command->action.slot};return 1;
     } catch(...) { r->fail();return 0; }
 }

@@ -17,6 +17,7 @@ private:
     Clock::time_point deadline_, ready_{};
     std::chrono::milliseconds pace_;
     State state_=State::scoring;
+    bool awaiting_presentation_=false;
     std::optional<std::uint64_t> choice_;
     RankedTurn(CognitiveSession& session,ReasoningRequest r,BoundCombat b,
         Clock::time_point deadline,std::chrono::milliseconds pace)
@@ -26,7 +27,7 @@ public:
     RankedTurn& operator=(const RankedTurn&)=delete;
     RankedTurn(RankedTurn&& other) noexcept
         :session_(other.session_),request_(std::move(other.request_)),bound_(std::move(other.bound_)),
-         deadline_(other.deadline_),ready_(other.ready_),pace_(other.pace_),state_(other.state_),choice_(other.choice_) { other.cancel(); }
+         deadline_(other.deadline_),ready_(other.ready_),pace_(other.pace_),state_(other.state_),awaiting_presentation_(other.awaiting_presentation_),choice_(other.choice_) { other.cancel(); }
     static std::optional<RankedTurn> begin(CognitiveSession& session,const CatalogueCache& cache,
         const Snapshot& s,const CombatFrame& f,const std::vector<SkillBinding>& bindings,
         Clock::time_point now,std::chrono::milliseconds budget,std::chrono::milliseconds pace) {
@@ -40,14 +41,23 @@ public:
     std::optional<std::uint64_t> preview() const { return state_==State::preview?choice_:std::nullopt; }
     void cancel() { if(state_==State::scoring || state_==State::preview) state_=State::rejected; }
     // HOLD and invalid scores both forbid dispatch; report separately.
-    State score(const std::vector<float>& scores,Clock::time_point now) {
+    State score(const std::vector<float>& scores,Clock::time_point now,bool require_presentation=false) {
         if(state_!=State::scoring) return state_;
         if(now>=deadline_ || scores.size()!=bound_.features.ids.size()+1 ||
            !std::all_of(scores.begin(),scores.end(),[](float x){return std::isfinite(x);})) return state_=State::rejected;
         choice_=select_scores(bound_.features.ids,scores);
         if(!choice_) return state_=State::held;
         ready_=now+pace_;
+        awaiting_presentation_=require_presentation;
         return state_=ready_<deadline_?State::preview:State::rejected;
+    }
+    bool awaiting_presentation() const { return state_==State::preview && awaiting_presentation_; }
+    // Trusted renderer reports that the specific plan is visibly presented.
+    // The original deadline never extends, including on duplicate acknowledgements.
+    bool presented(Clock::time_point now) {
+        if(!awaiting_presentation()) return false;
+        if(now>=deadline_ || now+pace_>=deadline_) { cancel();return false; }
+        awaiting_presentation_=false;ready_=now+pace_;return true;
     }
     // Caller renders the selected capability as planned, never as executed.
     // No sleeping or audio dependency. Fresh observations must cover all material state.
@@ -59,7 +69,7 @@ public:
         auto current=session.numeric_request();
         if(!current || !(current->decision.snapshot==s) ||
            current->decision.proposal.ticket.epoch!=request_.decision.proposal.ticket.epoch) { cancel(); return {}; }
-        if(now<ready_) return {};
+        if(awaiting_presentation_ || now<ready_) return {};
         // The existing acceptance path checks the ownership ticket again and
         // appends the pending intent before releasing a command to the adapter.
         auto command=session.accept(request_,std::to_string(*choice_)+"\nSelected highest-scored supported legal combat action.");

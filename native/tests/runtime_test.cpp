@@ -65,5 +65,17 @@ int main(){
         }
     }
     CHECK(recovered && handed_back);
+    CHECK(sen_operator(r,"/play"));uint64_t seq=999;
+    CHECK(!sen_plan_visible(r,0,nullptr));CHECK(seq==999);
+    CHECK(sen_plan_visible(r,0,&seq)==7);CHECK(seq>cursor);
+    CHECK(sen_status(r)==(SEN_AI|SEN_AWAITING_PRESENTATION));CHECK(!sen_poll(r,&frame,&command));
+    CHECK(!sen_preview_presented(r,seq+1));CHECK(!sen_poll(r,&frame,&command));
+    CHECK(sen_operator(r,"/pause"));CHECK(!sen_preview_presented(r,seq));
+    CHECK(sen_operator(r,"/play"));auto old=seq;
+    CHECK(sen_plan_visible(r,0,&seq)==7);CHECK(seq>old);CHECK(!sen_preview_presented(r,old));
+    CHECK(sen_preview_presented(r,seq));CHECK(!sen_preview_presented(r,seq));
+    CHECK(sen_status(r)==SEN_AI);CHECK(sen_poll(r,&frame,&command));CHECK(command.capability==7);
+    CHECK(!sen_preview_presented(r,seq));++frame.revision;++frame.turn;
+    CHECK(sen_confirm(r,command.id,1,1,&frame));
     sen_destroy(r);fs::remove_all(d);std::cout<<"Native shared runtime ABI smoke passed\n";
 }

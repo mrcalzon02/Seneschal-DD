@@ -26,8 +26,19 @@ int main(){
     {auto r=begin();CHECK(r);r->score({0,2,1},t);auto changed=f;changed.units[1].hp=3;CHECK(!r->accept(c,cache,s,changed,bindings,t+1s));CHECK(a.size()==0);}
     {auto r=begin();CHECK(r);r->score({0,2,1},t);CHECK(!r->accept(c,cache,s,f,bindings,t+5s));CHECK(a.size()==0);}
     {auto r=begin();CHECK(r);r->score({0,2,1},t);c.takeover();CHECK(!r->accept(c,cache,s,f,bindings,t+1s));CHECK(a.size()==0);CHECK(c.handback(s));CHECK(c.play());}
-    auto r=begin();CHECK(r);CHECK(r->score({0,2,1},t)==RankedTurn::State::preview);
-    auto command=r->accept(c,cache,s,f,bindings,t+500ms);CHECK(command);CHECK(command->action==attack);CHECK(a.pending());CHECK(a.pending()->command==command->id);
+    {auto x=begin();CHECK(x);CHECK(x->score({0,2,1},t,true)==RankedTurn::State::preview);
+     CHECK(x->awaiting_presentation());CHECK(!x->accept(c,cache,s,f,bindings,t+1s));CHECK(!a.pending());
+     CHECK(x->presented(t+2s));CHECK(!x->awaiting_presentation());CHECK(!x->presented(t+2100ms));
+     CHECK(!x->accept(c,cache,s,f,bindings,t+2499ms));CHECK(!a.pending());x->cancel();}
+    {auto x=begin();CHECK(x);x->score({0,2,1},t,true);CHECK(!x->presented(t+4500ms));
+     CHECK(x->state()==RankedTurn::State::rejected);CHECK(!x->accept(c,cache,s,f,bindings,t+4500ms));}
+    {auto x=begin();CHECK(x);x->score({0,2,1},t,true);CHECK(!x->accept(c,cache,s,f,bindings,t+5s));
+     CHECK(!x->presented(t+5s));}
+    {auto x=begin();CHECK(x);x->score({0,2,1},t,true);auto changed=f;changed.units[1].hp=3;
+     CHECK(!x->accept(c,cache,s,changed,bindings,t+1s));CHECK(!x->presented(t+1s));}
+    auto r=begin();CHECK(r);CHECK(r->score({0,2,1},t,true)==RankedTurn::State::preview);
+    CHECK(r->presented(t+2s));CHECK(!r->presented(t+2100ms));
+    auto command=r->accept(c,cache,s,f,bindings,t+2500ms);CHECK(command);CHECK(command->action==attack);CHECK(a.pending());CHECK(a.pending()->command==command->id);
     CHECK(!r->accept(c,cache,s,f,bindings,t+1s));CHECK(!begin());
     ++s.revision;++s.turn;CHECK(c.settle({command->id,12,attack,true,true,s}));CHECK(!a.pending());CHECK(c.memory().recent().size()==1);
     f.revision=s.revision;f.turn=s.turn;
