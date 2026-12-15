@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.22",
+  "revision": "0.1.23",
   "stages": [
     {
       "id": "SEN-01",
@@ -173,6 +173,12 @@
           "priority": "P0",
           "status": "locked_candidate_assembly_and_validator_fixture_verified",
           "acceptance": "Authentic candidate ZIP passes structural validation, actual bundled components and aggregate weight size independently verified, dependency closure and no additional player steps confirmed"
+        },
+        {
+          "id": "SEN-12C",
+          "priority": "P0",
+          "status": "narration_playback_barrier_fixture_verified",
+          "acceptance": "Bundled licensed offline narrator, visible text and audible playback on physical headed runner; actual playback completion before automatic action, responsive manual takeover and cancellation, combined neural weight budget verified"
         }
       ]
     }
@@ -189,7 +195,8 @@
       "SEN-12",
       "SEN-12A",
       "SEN-03B",
-      "SEN-12B"
+      "SEN-12B",
+      "SEN-12C"
     ]
   }
 }

@@ -76,3 +76,6 @@ Builder SEN-B01 reconciled main at d406c4fdefe1fe01c9baffa64592af1c81274648. Add
 
 ## Checkpoint 0.1.22 — catalogue-bound combat request
 Builder SEN-B01 reconciled main at 8a49d522747ff109a69d86fcd56cb1e139eb2dc3. Added exact legal capability-to-skill binding, dependency/support checks and stale request revalidation against catalogue generation and encoded observation. Nine native fixture executables and 34 packaging/baseline Python tests passed locally; full native/simulator regression not rerun. Not yet wired to journaled score dispatch or live adapter. Core30 baseline initially queued; no duplicate job. Single-package requirement unchanged, no deployment or player dependency changes. Ordinary revert.
+
+## Checkpoint 0.1.23 — narration playback barrier
+Builder SEN-B01 reconciled main at 83bc37071e4eaad919bb29e2b7682ea827f01180. Added fixture-tested native playback completion gate and explicit cancellation/reset. User requires gravelly older male narration, finish before next action, physically headed UI/text/audio proof and one package. Kokoro/sherpa candidate only; no audio assets acquired or auditioned. Combined weight budget applies to TTS. Prior journaled combat integration remains pending. No full regression or live execution. Existing package and activation gates unchanged; SEN-12C added. Ordinary revert; no player dependencies.
