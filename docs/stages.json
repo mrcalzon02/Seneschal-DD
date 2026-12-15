@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.4",
+  "revision": "0.1.5",
   "stages": [
     {
       "id": "SEN-01",
@@ -14,7 +14,7 @@
       "dependencies": [
         "SEN-01"
       ],
-      "status": "research_only",
+      "status": "portable_bridge_contract_verified",
       "acceptance": "SEN-02A passes and verified real action/accessibility regression",
       "subgates": [
         {
@@ -22,6 +22,12 @@
           "priority": "P0",
           "status": "unverified_blocking",
           "acceptance": "Native runtime loads through normal mod activation on clean supported game; does not load when disabled; no separate loader, root DLL copy, installer or security bypass"
+        },
+        {
+          "id": "SEN-02B",
+          "priority": "P0",
+          "status": "portable_fixture_verified",
+          "acceptance": "Trusted upstream scene adapters produce authentic snapshots, verified typed actions and drained receipts on supported game; manual ownership preserved"
         }
       ]
     },

@@ -22,3 +22,6 @@ Builder SEN-B01 continued from main a8cfffc711df4875ff3183de3b036e608dc0478b. Ad
 
 ## Checkpoint 0.1.4 — portable native ownership foundation
 Builder SEN-B01 reconciled main at d26f6c690beda8b352decf5822f275240a4df02e. Added C++17 native control state machine, CMake build and native tests. Local Linux build and 1/1 CTest passed; 28/28 Python baseline tests passed. Adapter must serialize calls and enforce actual game input ownership; no live Windows/game test. No external player dependency introduced. Next: inspect upstream event-pump ownership and supported activation; native model adapter remains outstanding. Rollback by ordinary revert; no Python or database changes.
+
+## Checkpoint 0.1.5 — typed native bridge contract
+Builder SEN-B01 reconciled main at f7e76085cfcfe0303eeda290df129f3e2743e319. Added BridgeGate for session-bound typed capabilities, action receipts and fixture-specific postconditions; compiled on Linux, CTest 2/2 and Python 28/28 passed. No game hook, actual game-state verification or Windows build. SEN-02B tracks adapter contract and live verification separately; SEN-02A and embedded cognition remain blocking. Next: upstream scene adapters and native inference. Rollback via ordinary revert; no database changes.

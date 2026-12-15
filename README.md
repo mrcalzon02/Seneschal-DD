@@ -20,3 +20,5 @@ Run `python -m seneschal --interactive --db control-demo.sqlite3` to exercise Pl
 Development simulator also supports `advise`, `pending` and `reconcile ID NOTE` while interacting manually; recovery retains uncertain outcomes as unknown. See SEN-12A for details. No live game mod yet.
 
 Native C++17 development foundation: see [native control specification](docs/SEN-12-native-control.md). Build/test with CMake and CTest as described there. This is a portable control-state component, not an installable DLL or game mod.
+
+The [typed native bridge](docs/SEN-02-native-bridge.md) validates session-bound capabilities and receipts against synthetic combat, navigation and loot fixtures. No live game adapter yet.
