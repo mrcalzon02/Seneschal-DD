@@ -52,3 +52,6 @@ Builder SEN-B01 reconciled main at 510f942402f74b49a4961b68182fda566d6bcd16. Add
 
 ## Checkpoint 0.1.14 — buff catalogue
 Builder SEN-B01 reconciled main at 032b9ea48346d107b96f65734b9747d69fabc7cf. Added native buff JSON subset parser, nested condition preservation and effect-to-buff reference validation. Three standalone catalogue suites compiled and passed with strict warnings; full native and Python regression not rerun. No live game, condition evaluation, Unicode escapes, or activation proof. No player dependency changes. Rollback ordinary revert.
+
+## Checkpoint 0.1.15 — conditional modifier projection
+Builder SEN-B01 reconciled main at cb21d6c387582f35e85e111aec28d61329a4c9ef. Added three-valued rule evaluation and raw conditional modifier projection. Four standalone catalogue suites passed; corrected test initializer compilation error before publication. Full regression not rerun. Torch equality and actual game semantics unverified; no stacking or trained feature integration. Next: verified mechanics and active content discovery. Rollback ordinary revert, no database changes or player dependencies.

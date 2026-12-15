@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.14",
+  "revision": "0.1.15",
   "stages": [
     {
       "id": "SEN-01",
@@ -71,7 +71,7 @@
         {
           "id": "SEN-05B",
           "priority": "P1",
-          "status": "skill_effect_buff_links_and_localization_callback_fixture_verified",
+          "status": "conditional_modifier_projection_fixture_verified",
           "acceptance": "Read active base/DLC/local/Workshop definitions, verify precedence, resolve effective localization, handle unknown mechanics and test modded campaigns"
         }
       ]
