@@ -55,3 +55,6 @@ Builder SEN-B01 reconciled main at 032b9ea48346d107b96f65734b9747d69fabc7cf. Add
 
 ## Checkpoint 0.1.15 — conditional modifier projection
 Builder SEN-B01 reconciled main at cb21d6c387582f35e85e111aec28d61329a4c9ef. Added three-valued rule evaluation and raw conditional modifier projection. Four standalone catalogue suites passed; corrected test initializer compilation error before publication. Full regression not rerun. Torch equality and actual game semantics unverified; no stacking or trained feature integration. Next: verified mechanics and active content discovery. Rollback ordinary revert, no database changes or player dependencies.
+
+## Checkpoint 0.1.16 — offline provider discovery
+Builder SEN-B01 reconciled main at 02b1986d8837b9da02953bef9fdc0cd1d5058ab5. Added read-only ordered-provider scan and dependency audit. Five standalone catalogue suites compiled and passed with strict warnings; full regression not rerun. Runner 30 untouched while download continues. No automatic enabled-mod detection, real content, live game, localization resolution or native activation proof. Next: audit executable, active provider adapter, cache. Rollback ordinary revert, no database changes or player dependencies.
