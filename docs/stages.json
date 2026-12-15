@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.20",
+  "revision": "0.1.21",
   "stages": [
     {
       "id": "SEN-01",
@@ -77,7 +77,7 @@
         {
           "id": "SEN-05B",
           "priority": "P1",
-          "status": "offline_content_diagnostic_fixture_verified",
+          "status": "generation_scoped_catalogue_cache_fixture_verified",
           "acceptance": "Read active base/DLC/local/Workshop definitions, verify precedence, resolve effective localization, handle unknown mechanics and test modded campaigns"
         }
       ]

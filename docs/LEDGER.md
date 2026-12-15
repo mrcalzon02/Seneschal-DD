@@ -70,3 +70,6 @@ Builder SEN-B01 reconciled main at c49ae1bcaa44441f8f5ce21093b43e80304e375d. Add
 
 ## Checkpoint 0.1.20 — read-only game baseline
 Builder SEN-B01 reconciled main at 3493d5aaeebc0ac5af6862228e7061c38981ca74. Added Steam library/install baseline inventory and seven fixtures. 34 Python packaging/baseline tests and six available native catalogue fixtures passed locally. No full native/simulator regression, Windows receipt or live-game proof yet. User confirmed runner readiness; first runner operation limited to read-only metadata. Single-package release gates unchanged. Ordinary revert; no player dependencies.
+
+## Checkpoint 0.1.21 — in-memory catalogue and localization cache
+Builder SEN-B01 reconciled main at d406c4fdefe1fe01c9baffa64592af1c81274648. Added generation-scoped parsed indices, precomputed transitive missing references, bounded source inventory and localization memoization. Seven available native catalogue suites and 34 packaging/baseline Python tests passed locally. Full native/simulator regression not rerun. Host-triggered invalidation only, no live integration or measured inference latency. Core30 baseline run 49458608408 initially queued; no duplicate request. No deployment or player dependency changes. Ordinary revert; no persistent format changes.
