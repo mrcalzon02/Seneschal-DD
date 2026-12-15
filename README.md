@@ -28,3 +28,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Native rolling context](docs/SEN-04-native-context.md) builds bounded decision requests and tracks verified experience separately from manual and uncertain outcomes. Session-local prototype only.
 
 [Native episode archive](docs/SEN-04-native-archive.md) adds normal-restart persistence and bounded scene recall to the cognitive fixture. Not a live-game or crash-safe save implementation.
+
+[Native intent journal](docs/SEN-04-native-journal.md) adds pre-dispatch persistence and explicit recovery after interrupted sessions; rotation and OS-level durable sync remain outstanding.

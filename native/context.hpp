@@ -78,7 +78,9 @@ public:
     const Context& memory() const { return context_; }
     Owner owner() const { return gate_.owner(); }
     bool observe(const Snapshot& s) { if (!gate_.observe(s)) return false; state_=s; return true; }
-    bool play() { return memory_ok() && gate_.play(); }
+    bool play() { return memory_ok() && (!archive_ || archive_->can_begin()) && gate_.play(); }
+    bool recovery_required() const { return archive_ && archive_->pending().has_value(); }
+    bool archive_has_capacity() const { return !archive_ || archive_->can_begin(); }
     void pause() { gate_.pause(); }
     void takeover() { gate_.takeover(); }
     bool guide(std::string objective) {
@@ -87,7 +89,7 @@ public:
         objective_=std::move(objective); gate_.guidance_changed(); return true;
     }
     std::optional<ReasoningRequest> request(std::size_t budget=8192) const {
-        auto p=gate_.propose(); if(!memory_ok() || !p || !state_) return {};
+        auto p=gate_.propose(); if(!memory_ok() || !archive_has_capacity() || !p || !state_) return {};
         auto text=context_.prompt(*state_,objective_,budget); if(!text) return {};
         if(archive_) {
             const auto from=context_.recent().empty()?std::numeric_limits<std::uint64_t>::max():context_.recent().front().revision;
@@ -101,15 +103,24 @@ public:
         return ReasoningRequest{{*p,*state_},std::move(*text)};
     }
     std::optional<Command> accept(const ReasoningRequest& r,std::string_view output) {
-        if(!memory_ok() || !state_ || !(r.decision.snapshot==*state_)) return {};
-        auto c=accept_choice(gate_,r.decision,output); if(c) pending_=c; return c;
+        if(!memory_ok() || !archive_has_capacity() || !state_ || !(r.decision.snapshot==*state_)) return {};
+        auto c=accept_choice(gate_,r.decision,output);
+        if(!c) return {};
+        // The host may execute only a returned command. Journal first.
+        if(archive_ && !archive_->append({c->session,c->id,state_->revision,c->action.actor,c->action.target,Origin::pending,c->action.kind,state_->scene,Scene::unknown})) {
+            memory_ok_=false;
+            gate_.settle({c->id,c->session,c->action,true,false,*state_});
+            gate_.pause();
+            return {};
+        }
+        pending_=c; return c;
     }
     bool settle(const Receipt& r) {
         if(!pending_ || !state_) return false;
         if(gate_.settle(r)) {
             context_.verified(*pending_,*state_,r.after);
             record({pending_->session,pending_->id,r.after.revision,pending_->action.actor,pending_->action.target,Origin::verified,pending_->action.kind,state_->scene,r.after.scene});
-            pending_.reset(); state_=r.after; return true;
+            pending_.reset(); state_=r.after; if(!archive_has_capacity()) gate_.pause(); return true;
         }
         if(gate_.uncertain()) {
             context_.uncertain();
@@ -119,6 +130,20 @@ public:
         return false;
     }
     bool reconcile(const Snapshot& s) { if(!gate_.reconcile(s)) return false; state_=s; return true; }
-    bool handback(const Snapshot& s) { if(!gate_.handback(s)) return false; state_=s; context_.human(); record({s.session,0,s.revision,0,0,Origin::human,Kind::combat_skill,s.scene,s.scene}); return true; }
+    // Explicit operator acknowledgement after inspecting the current campaign.
+    // The old intent stays unknown; never replay it or credit it as success.
+    bool recover_archive(const Snapshot& s) {
+        if(!archive_ || !archive_->pending() || pending_ || !memory_ok() ||
+            !gate_.human_input() || !gate_.observe(s)) return false;
+        state_=s;
+        if(!archive_->recover_unknown()) { memory_ok_=false; return false; }
+        context_.uncertain(); return true;
+    }
+    bool handback(const Snapshot& s) {
+        if(recovery_required() || !gate_.handback(s)) return false;
+        state_=s; context_.human();
+        if(archive_ && !archive_->can_handoff()) { memory_ok_=false; return true; }
+        record({s.session,0,s.revision,0,0,Origin::human,Kind::combat_skill,s.scene,s.scene}); return true;
+    }
 };
 } // namespace seneschal

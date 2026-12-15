@@ -14,15 +14,15 @@ int main() {
         Archive a(path,100); CognitiveSession c(12,&a);
         CHECK(c.observe(s)); CHECK(c.play());
         for(int i=0;i<4;++i){auto cmd=*c.accept(*c.request(),"7\nAttack"); ++s.revision; ++s.turn; CHECK(c.settle({cmd.id,12,attack,true,true,s}));}
-        CHECK(a.size()==4); CHECK(a.recall(Scene::combat,12,4).size()==2);
+        CHECK(a.size()==8); CHECK(a.recall(Scene::combat,12,4).size()==2);
         CHECK(c.request()->prompt.find("Prior verified observation: session=12 revision=3")!=std::string::npos);
         CHECK(c.request()->prompt.find("Prior verified observation: session=12 revision=4")==std::string::npos);
         auto cmd=*c.accept(*c.request(),"7\nAttack"); CHECK(!c.settle({cmd.id,12,attack,true,false,s}));
-        c.takeover(); CHECK(c.reconcile(s)); CHECK(c.handback(s)); CHECK(a.size()==6);
+        c.takeover(); CHECK(c.reconcile(s)); CHECK(c.handback(s)); CHECK(a.size()==11);
         CHECK(a.recall(Scene::combat,99,0).size()==4); CHECK(a.recall(Scene::loot,99,0).empty());
     }
     {
-        Archive a(path,100); CHECK(a.size()==6); s.session=13; s.revision=1;
+        Archive a(path,100); CHECK(a.size()==11); s.session=13; s.revision=1;
         CognitiveSession c(13,&a); CHECK(c.observe(s)); CHECK(c.play());
         CHECK(c.request()->prompt.find("Prior verified observation: session=12 revision=5")!=std::string::npos);
         auto cmd=*c.accept(*c.request(),"7\nAttack"); ++s.revision; ++s.turn;
