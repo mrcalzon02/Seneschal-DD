@@ -77,6 +77,7 @@ public:
     bool memory_ok() const { return memory_ok_ && (!archive_ || archive_->healthy()); }
     const Context& memory() const { return context_; }
     Owner owner() const { return gate_.owner(); }
+    bool uncertain() const { return gate_.uncertain(); }
     bool observe(const Snapshot& s) { if (!gate_.observe(s)) return false; state_=s; return true; }
     bool play() { return memory_ok() && (!archive_ || archive_->can_begin()) && gate_.play(); }
     bool recovery_required() const { return archive_ && archive_->pending().has_value(); }

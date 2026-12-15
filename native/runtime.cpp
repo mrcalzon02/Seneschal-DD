@@ -71,6 +71,38 @@ int sen_operator(sen_runtime* r,const char* command) {
     try { auto text=bounded(command,500);r->cancel();return r->observer.submit(r->session,std::move(text)); }
     catch(...) { r->fail(); return 0; }
 }
+unsigned sen_status(sen_runtime* r) {
+    if(!r) return 0;
+    unsigned status=0;
+    switch(r->session.owner()) {
+        case Owner::paused: status=SEN_PAUSED; break;
+        case Owner::ai: status=SEN_AI; break;
+        case Owner::human: status=SEN_HUMAN; break;
+    }
+    if(r->pending) status|=SEN_PENDING;
+    if(r->session.uncertain() || r->session.recovery_required()) status|=SEN_RECOVERY;
+    if(!r->session.memory_ok()) status|=SEN_MEMORY_FAULT;
+    return status;
+}
+int sen_reconcile(sen_runtime* r,const sen_frame* fresh) {
+    if(!r || r->pending || r->session.owner()!=Owner::human) return 0;
+    try {
+        auto x=convert(fresh);
+        bool ok=r->session.recovery_required()?r->session.recover_archive(x.snapshot):r->session.reconcile(x.snapshot);
+        if(!ok) return 0;
+        r->cancel();r->frame=std::move(x);return 1;
+    } catch(...) { r->fail();return 0; }
+}
+int sen_handback(sen_runtime* r,const sen_frame* fresh) {
+    if(!r || r->pending || r->session.owner()!=Owner::human ||
+       !r->session.memory_ok() || r->session.uncertain() || r->session.recovery_required()) return 0;
+    try {
+        auto x=convert(fresh);
+        if(!r->session.handback(x.snapshot)) return 0;
+        r->cancel();r->frame=std::move(x);
+        return r->session.memory_ok()?1:0;
+    } catch(...) { r->fail();return 0; }
+}
 uint64_t sen_plan(sen_runtime* r,unsigned pace) {
     if(!r || !r->frame || r->pending || r->turn || pace>5000) return 0;
     try {

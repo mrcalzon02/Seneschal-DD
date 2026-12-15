@@ -24,5 +24,29 @@ int main(){
     CHECK(sen_plan(r,0)==7);CHECK(sen_operator(r,"/pause"));CHECK(!sen_poll(r,&frame,&command));
     CHECK(sen_operator(r,"/play"));CHECK(sen_operator(r,"Preserve the hero"));CHECK(!sen_plan(r,0));
     CHECK(sen_operator(r,"/clear"));CHECK(sen_plan(r,0)==7);units[1].hp=3;CHECK(!sen_poll(r,&frame,&command));
+    // A stale candidate was rejected above. A fresh revision enables manual handback.
+    CHECK(sen_status(nullptr)==0);CHECK(sen_status(r)==SEN_AI);
+    CHECK(!sen_handback(r,&frame));CHECK(!sen_reconcile(r,&frame));
+    CHECK(sen_operator(r,"/manual"));CHECK(sen_status(r)==SEN_HUMAN);
+    CHECK(!sen_plan(r,0));CHECK(!sen_operator(r,"/play"));
+    auto wrong=frame;wrong.session=999;CHECK(!sen_handback(r,&wrong));
+    ++frame.revision;CHECK(sen_handback(r,&frame));CHECK(sen_status(r)==SEN_PAUSED);
+    CHECK(!sen_plan(r,0));CHECK(sen_operator(r,"/play"));
+    CHECK(sen_plan(r,0)==7);CHECK(sen_poll(r,&frame,&command));
+    CHECK((sen_status(r)&SEN_PENDING)!=0);CHECK(sen_operator(r,"/manual"));
+    CHECK(!sen_handback(r,&frame));CHECK(!sen_reconcile(r,&frame));
+    CHECK(!sen_confirm(r,command.id,0,0,&frame));CHECK((sen_status(r)&SEN_PENDING)!=0);
+    ++frame.revision;CHECK(!sen_confirm(r,command.id,1,0,&frame));
+    CHECK(sen_status(r)==(SEN_HUMAN|SEN_RECOVERY));CHECK(!sen_handback(r,&frame));
+    CHECK(sen_reconcile(r,&frame));CHECK(sen_status(r)==SEN_HUMAN);
+    CHECK(!sen_reconcile(r,&frame));CHECK(sen_handback(r,&frame));
+    CHECK(sen_operator(r,"/play"));CHECK(sen_plan(r,0)==7);CHECK(sen_poll(r,&frame,&command));
+    // Simulate interruption after durable dispatch intent, without a receipt.
+    sen_destroy(r);r=sen_create(13,10,path.c_str(),base.c_str());CHECK(r);
+    CHECK(sen_status(r)==(SEN_PAUSED|SEN_RECOVERY));frame.session=13;
+    CHECK(sen_observe(r,&frame));CHECK(!sen_operator(r,"/play"));
+    CHECK(sen_operator(r,"/manual"));CHECK(!sen_handback(r,&frame));
+    CHECK(sen_reconcile(r,&frame));CHECK(sen_handback(r,&frame));
+    CHECK(sen_status(r)==SEN_PAUSED);CHECK(!sen_plan(r,0));
     sen_destroy(r);fs::remove_all(d);std::cout<<"Native shared runtime ABI smoke passed\n";
 }

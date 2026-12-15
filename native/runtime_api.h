@@ -26,6 +26,17 @@ SEN_API sen_runtime* sen_create(uint64_t session,uint64_t campaign,const char* a
 SEN_API void sen_destroy(sen_runtime* runtime);
 SEN_API int sen_observe(sen_runtime* runtime,const sen_frame* frame);
 SEN_API int sen_operator(sen_runtime* runtime,const char* command);
+/* Explicit human acknowledgement with a freshly captured trusted combat frame.
+ * Reconcile an uncertain action or interrupted archive; never replay it.
+ * Handback returns to PAUSED, not AI. /play is a separate operator command.
+ * Both reject a pending undrained action. */
+SEN_API int sen_reconcile(sen_runtime* runtime,const sen_frame* fresh);
+SEN_API int sen_handback(sen_runtime* runtime,const sen_frame* fresh);
+/* Bit flags for renderer controls. A flight must drain before human input.
+ * Zero denotes an invalid runtime. These are additive ABI 1 exports. */
+enum { SEN_PAUSED=1, SEN_AI=2, SEN_HUMAN=4, SEN_PENDING=8,
+       SEN_RECOVERY=16, SEN_MEMORY_FAULT=32 };
+SEN_API unsigned sen_status(sen_runtime* runtime);
 /* Prototype deterministic linear policy, NOT trained neural inference. */
 SEN_API uint64_t sen_plan(sen_runtime* runtime,unsigned pace_ms);
 /* Returns 1 and a journaled command only when ready; 0 otherwise. */
