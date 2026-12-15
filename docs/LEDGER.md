@@ -67,3 +67,6 @@ Builder SEN-B01 reconciled main at 2be3ca813fa158e168deb6ffdc6354f6b20dae07. Add
 
 ## Checkpoint 0.1.19 — locked single-package candidate assembly
 Builder SEN-B01 reconciled main at c49ae1bcaa44441f8f5ce21093b43e80304e375d. Added deterministic developer-only ZIP assembly from explicit component lock, exact inventory and hash verification, post-build structural validation, no-overwrite candidate publication and failure cleanup. Packaging suite 27/27 passed locally (11 new, 16 prior). No full simulator/native regression, production components or release package. Runner 30 untouched. Existing release gates unchanged. ZIP_STORED and hard-link publication are prototype developer decisions; stable staging required. Rollback ordinary revert, no database or player dependency changes.
+
+## Checkpoint 0.1.20 — read-only game baseline
+Builder SEN-B01 reconciled main at 3493d5aaeebc0ac5af6862228e7061c38981ca74. Added Steam library/install baseline inventory and seven fixtures. 34 Python packaging/baseline tests and six available native catalogue fixtures passed locally. No full native/simulator regression, Windows receipt or live-game proof yet. User confirmed runner readiness; first runner operation limited to read-only metadata. Single-package release gates unchanged. Ordinary revert; no player dependencies.
