@@ -1,7 +1,14 @@
-# SEN-DEV master plan — 0.1.0
+# SEN-DEV master plan — 0.1.1
 
 ## Mission and scope
-Seneschal is a local autonomous Darkest Dungeon I specialist. The human launches the game, chooses an authorized campaign, presses Play, and watches or intervenes. Preserve gameplay rules; do not edit saves to win, access PvP, or automate unrelated applications. All neural weights combined must be strictly below 1,000,000,000 bytes for the baseline configuration; report peak RAM, KV cache, latency and disk separately. The sub-1 GB target is not yet proven. Windows x64 first, base game English first; DLC and localization follow verified coverage. Offline operation by default; LCI integration is optional.
+Seneschal is a local autonomous Darkest Dungeon I specialist. The human launches the game, chooses an authorized campaign, presses Play, and watches or intervenes. Preserve gameplay rules; do not edit saves to win, access PvP, or automate unrelated applications. All neural weights combined must be strictly below 1,000,000,000 bytes for the baseline configuration; report peak RAM, KV cache, latency and disk separately. The sub-1 GB target is not yet proven. Windows x64 first, base game English first; DLC and localization follow verified coverage. Offline operation is mandatory; LCI is not a player dependency.
+
+## Mandatory distribution contract
+One release ZIP containing one complete Seneschal folder. On a clean supported Darkest Dungeon I installation, the user extracts the folder into mods/, enables it in the game's ordinary mod selection, loads a campaign and presses Play in the integrated interface. No separate installer, loader, launcher, manual root-folder DLL placement, external inference server, Ollama, llama.cpp installation, Python, API key, model download, network access or LCI dependency. Bundle licensed neural weights, tokenizer, native inference implementation, bridge, memory, skills, UI, and required dependencies. Development-only tooling may remain separate but must not be required by players. Any native inference library used internally must ship in the archive and be invoked directly, without a separate service or user configuration. No silent installation, exploitation of game vulnerabilities, security bypass or modification outside the mod folder to achieve this goal.
+
+SEN-02A is a P0 release-blocking feasibility gate: demonstrate supported native code initialization from the ordinary enabled mod folder on a clean Windows installation, and non-execution when disabled. Research official mod hooks and supported game build changes first. Existing Blindest Dungeon requires Version.dll beside Darkest.exe; community DLL loaders require a separate mechanism. Neither is proof of the required loading path. If the stock game cannot support the requested activation, mark the gate blocked and report the limitation; do not substitute a separate loader or installer without explicit user approval. Continue independent simulation/model/memory development while blocked.
+
+SEN-03 must embed inference in the native runtime (no external process/service dependency), bundle all model assets, and measure total weights strictly below 1,000,000,000 bytes. The ZIP size and peak RAM are separately measured. SEN-12 must verify the complete ZIP on a clean offline Windows game installation, including ordinary activation, integrated controls and narration, restart and removal, no separately installed runtime, and no hidden network calls. All of these are release blockers. No production artifact may be advertised as ready until these gates pass.
 
 ## Adjustable stage manifest
 Stages are stable identifiers, not a fixed schedule. `stages.json` records dependencies, status and acceptance. A stage can be partial, verified in simulation, verified live, or blocked. Split work into smaller issues without renumbering stages. A change to a gate or dependency requires a ledger entry with rationale, affected tests, and rollback plan. Re-run affected regression tests after changes. Main is the integration branch; major experiments use isolated branches. Use one builder identity and task lease per workstream, reconcile remote changes before publishing, verify commit readback and artifacts. Do not retag releases or claim deployment without evidence.
@@ -9,8 +16,8 @@ Stages are stable identifiers, not a fixed schedule. `stages.json` records depen
 | Stage | Work and integration surface | Gate |
 |---|---|---|
 | SEN-01 | Runtime contracts, reproducible tests, simulation, journal, config, CI | Offline smoke test and invalid-command/restart tests pass |
-| SEN-02 | Audit and pin Blindest Dungeon source; build bridge; snapshot/command/readback; game version and focus guards | Disposable campaign observes and performs a verified real action; accessibility remains functional |
-| SEN-03 | Local model backend, constrained output, tokenizer, inference and memory budgets, timeout/fallback | Offline model measured <1 GB; benchmark legal decisions and latency; reject malformed outputs |
+| SEN-02 | Prove ordinary mod-folder native activation (SEN-02A); audit and pin Blindest Dungeon; bridge and game guards | SEN-02A passes; disposable campaign verifies real action and accessibility |
+| SEN-03 | Embedded native inference, bundled weights/tokenizer, constrained output, budgets and fallback | Offline embedded model measured <1 GB; benchmark legal decisions and latency |
 | SEN-04 | Two completed decisions active, STM episode summaries, LTM facts and lessons with provenance; bounded recall and consolidation | Restart and recall test; delayed consequence and false-memory regression |
 | SEN-05 | Versioned skills: typed args, prerequisites, side effects, action checks, verification and composition | A validated composite skill succeeds; invalid and stale preconditions halt |
 | SEN-06 | Combat actor/target/skill, turn order, ranks, effects, risk and retreat | Tutorial and controlled encounters; survival/legality recorded; no blind retries |
@@ -19,7 +26,7 @@ Stages are stable identifiers, not a fixed schedule. `stages.json` records depen
 | SEN-09 | Roster, stress, quirks, diseases, upgrades, recruitment, party selection | Prepares and launches a second mission with no intervention |
 | SEN-10 | Campaign goals, week progression, regions, bosses, roster sustainability | Multi-week run with checkpoints; ultimately complete base campaign at selected difficulty |
 | SEN-11 | Replay corpus, controlled evolutionary experiments, offline training and promotion gates | Repeatable comparison against frozen baseline on held-out scenarios; no regressions beyond agreed limits |
-| SEN-12 | Observer console, Play/Pause/Resume/Stop, installer, crash recovery, offline launch, optional LCI adapter | Clean Windows installation, headed evidence, full autonomous session and recovery |
+| SEN-12 | Integrated observer controls, single mod ZIP, crash recovery and offline activation | Clean stock Windows game, ordinary mod activation, no external dependencies, headed autonomous session and recovery |
 
 Narration, tests, state validation and operator control are cross-cutting from SEN-01; SEN-12 finishes UX, not the first appearance of narration. Do not enable unattended live operation until manual pause, focus and save-slot safeguards are verified.
 

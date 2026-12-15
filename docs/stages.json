@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.0",
+  "revision": "0.1.1",
   "stages": [
     {
       "id": "SEN-01",
@@ -15,7 +15,15 @@
         "SEN-01"
       ],
       "status": "research_only",
-      "acceptance": "Verified real action and accessibility regression"
+      "acceptance": "SEN-02A passes and verified real action/accessibility regression",
+      "subgates": [
+        {
+          "id": "SEN-02A",
+          "priority": "P0",
+          "status": "unverified_blocking",
+          "acceptance": "Native runtime loads through normal mod activation on clean supported game; does not load when disabled; no separate loader, root DLL copy, installer or security bypass"
+        }
+      ]
     },
     {
       "id": "SEN-03",
@@ -24,7 +32,7 @@
         "SEN-01"
       ],
       "status": "interface_only",
-      "acceptance": "Measured offline sub-1 GB neural model"
+      "acceptance": "Bundled native inference and tokenizer; offline; neural weights <1,000,000,000 bytes; no separate runtime"
     },
     {
       "id": "SEN-04",
@@ -124,7 +132,19 @@
         "SEN-11"
       ],
       "status": "journal_prototype_only",
-      "acceptance": "Clean install and autonomous headed run"
+      "acceptance": "Single ZIP, clean stock game, mods-folder-only install and ordinary activation, integrated narration/control, offline run and recovery, no external player dependencies"
     }
-  ]
+  ],
+  "release_contract": {
+    "distribution": "single_self_contained_mod_zip",
+    "activation": "stock_mod_folder_and_game_menu",
+    "external_player_dependencies": false,
+    "offline": true,
+    "neural_weight_bytes_max_exclusive": 1000000000,
+    "blocking_gates": [
+      "SEN-02A",
+      "SEN-03",
+      "SEN-12"
+    ]
+  }
 }
