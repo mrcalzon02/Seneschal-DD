@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.32",
+  "revision": "0.1.33",
   "stages": [
     {
       "id": "SEN-01",
@@ -195,6 +195,9 @@
       "SEN-03",
       "SEN-12",
       "SEN-12A"
-    ]
+    ],
+    "native_only_safety": "docs/NATIVE_ONLY_SAFETY.md",
+    "menu_decision_work": false,
+    "live_runner_test_authorized": false
   }
 }

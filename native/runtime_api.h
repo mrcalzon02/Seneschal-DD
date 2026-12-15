@@ -1,17 +1,10 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#if defined(SEN_STATIC_FIXTURE)
-# define SEN_API
-#elif defined(_WIN32)
-# if defined(SEN_RUNTIME_BUILD)
-#  define SEN_API __declspec(dllexport)
-# else
-#  define SEN_API __declspec(dllimport)
-# endif
-#else
-# define SEN_API __attribute__((visibility("default")))
+#if !defined(SEN_STATIC_FIXTURE) || defined(SEN_RUNTIME_BUILD)
+# error "Seneschal runtime is a static developer fixture only; no DLL or game adapter build is supported"
 #endif
+#define SEN_API
 #ifdef __cplusplus
 extern "C" {
 #endif

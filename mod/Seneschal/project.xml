@@ -9,7 +9,7 @@
   <Visibility>private</Visibility>
   <UploadMode>dont_submit</UploadMode>
   <VersionMajor>0</VersionMajor>
-  <VersionMinor>32</VersionMinor>
+  <VersionMinor>33</VersionMinor>
   <TargetBuild>0</TargetBuild>
   <Tags><Tags>Utilities</Tags></Tags>
   <ItemDescription>Seneschal stock-mod preview. Keep the party healthy, preserve light and supplies, and retreat when survival requires it. Autonomous decisions and live narration are not enabled in this build.</ItemDescription>

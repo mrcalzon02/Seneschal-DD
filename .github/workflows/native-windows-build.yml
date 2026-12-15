@@ -27,11 +27,11 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Configure failed'}
           cmake --build build --config Release --parallel 2
           if($LASTEXITCODE -ne 0){throw 'Build failed'}
-          if(Test-Path build/Release/seneschal_runtime.dll){throw 'Forbidden DLL output'}
+          if(Get-ChildItem build -Recurse -File -Include *.dll,*.so,*.dylib,*.asi){throw 'Forbidden shared-library output'}
       - name: Run full native tests
         shell: pwsh
         run: |
-          ctest --test-dir build -C Release --output-on-failure
+          ctest --test-dir build -C Release --timeout 30 --output-on-failure
           if($LASTEXITCODE -ne 0){throw 'Native regression failed'}
       - name: Run full Python tests
         shell: pwsh
@@ -44,6 +44,8 @@ jobs:
         run: |
           python -m tools.build_stock_mod Seneschal.stock-preview.zip
           if($LASTEXITCODE -ne 0){throw 'Stock mod build failed'}
+          python -m tools.build_stock_mod --verify Seneschal.stock-preview.zip
+          if($LASTEXITCODE -ne 0){throw 'Stock preview admission failed'}
       - name: Upload test receipts only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

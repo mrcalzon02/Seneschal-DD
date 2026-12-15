@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 project(seneschal_native_control LANGUAGES CXX)
+# Developer fixtures only. Never build a shared runtime or deploy to a game.
+if(BUILD_SHARED_LIBS)
+  message(FATAL_ERROR "Shared libraries are forbidden in Seneschal")
+endif()
 enable_testing()
+set(CMAKE_CTEST_ARGUMENTS "--timeout;30")
 add_executable(control_test tests/control_test.cpp)
 target_include_directories(control_test PRIVATE .)
 target_compile_features(control_test PRIVATE cxx_std_17)
