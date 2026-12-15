@@ -40,3 +40,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Effect catalogue and dependency links](docs/SEN-05-effect-links.md) read supplied effect definitions and resolve skill references, retaining explicit numeric units. Full mechanic interpretation and live mod discovery are outstanding.
 
 [Single-package preflight](docs/SEN-12-single-package.md) checks candidate ZIP structure and declared payload integrity. Developer-only tooling; no deployable package or native activation proof yet.
+
+[Locked candidate assembly](docs/SEN-12-candidate-assembly.md) builds a structurally validated single-folder candidate from explicitly locked components. Developer-only, not deployment or release authorization.
