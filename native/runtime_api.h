@@ -1,7 +1,9 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#if defined(_WIN32)
+#if defined(SEN_STATIC_FIXTURE)
+# define SEN_API
+#elif defined(_WIN32)
 # if defined(SEN_RUNTIME_BUILD)
 #  define SEN_API __declspec(dllexport)
 # else

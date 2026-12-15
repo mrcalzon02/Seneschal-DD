@@ -11,10 +11,9 @@ ROOT = 'Seneschal'
 MANIFEST = f'{ROOT}/package-manifest.json'
 WEIGHT_LIMIT = 1_000_000_000  # strictly less than, decimal bytes
 TOTAL_LIMIT = 2 * 1024**3  # provisional diagnostic resource limit
-REQUIRED = {'game_metadata', 'runtime', 'bridge', 'inference', 'weights',
-            'tokenizer', 'memory', 'skills', 'ui', 'licenses'}
-ALLOWED = REQUIRED | {'localization', 'content', 'assets'}
-FORBIDDEN_SUFFIXES = {'.exe', '.msi', '.bat', '.cmd', '.ps1', '.sh', '.py', '.pyc',
+REQUIRED = {'game_metadata', 'content'}
+ALLOWED = REQUIRED | {'localization', 'assets', 'licenses'}
+FORBIDDEN_SUFFIXES = {'.dll', '.so', '.dylib', '.asi', '.lib', '.a', '.sys', '.ocx', '.pyd', '.exe', '.msi', '.bat', '.cmd', '.ps1', '.sh', '.py', '.pyc',
                       '.vbs', '.js', '.jar', '.lnk', '.url', '.reg', '.com', '.scr'}
 RESERVED = {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(10)),
             *(f'LPT{i}' for i in range(10))}
@@ -78,8 +77,8 @@ def check_package(path):
                 if entry.file_size:
                     raise PackageError('Nonempty directory entry')
                 continue
-            if PurePosixPath(name).suffix.lower() in FORBIDDEN_SUFFIXES:
-                raise PackageError('Separate executable, installer, script or shortcut is forbidden')
+            if PurePosixPath(name).suffix.lower() in FORBIDDEN_SUFFIXES or PurePosixPath(name).suffix.lower() not in {'.xml','.txt','.darkest','.json','.png','.loc','.loc2','.atlas','.skel','.bank'}:
+                raise PackageError('Separate executable, library, installer, script or shortcut is forbidden')
             total += entry.file_size
             if not entry.file_size or total > TOTAL_LIMIT:
                 raise PackageError('Empty file or package exceeds diagnostic byte limit')
@@ -110,8 +109,7 @@ def check_package(path):
                     or len(set(tags)) != len(tags)):
                 raise PackageError('Unknown or duplicate file role')
             roles.update(tags)
-            if 'weights' in tags:
-                weight_bytes += files[name].file_size
+            # Model assets are not stock game resources and cannot be shipped.
             digest = item['sha256']
             if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
                 raise PackageError('Invalid SHA-256 declaration')
@@ -126,6 +124,8 @@ def check_package(path):
             digest = hashlib.sha256(); count = 0
             with z.open(files[name]) as source:
                 while chunk := source.read(1024 * 1024):
+                    if count == 0 and chunk[:2] == b'MZ':
+                        raise PackageError('Executable bytes disguised as data are forbidden')
                     count += len(chunk)
                     if count > files[name].file_size:
                         raise PackageError('Expanded payload exceeds declared size')

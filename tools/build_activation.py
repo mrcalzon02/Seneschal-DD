@@ -10,7 +10,6 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from tools.game_baseline import locate_game, regular
 
 ROOT = 'Seneschal'
 TITLE = 'Seneschal - activation test (no AI)'
@@ -58,29 +57,7 @@ def build(output):
 
 
 def install(roots):
-    game, flags, build_id=locate_game(roots)
-    if not int(flags)&4:
-        raise ValueError('Steam installation incomplete')
-    mods=game/'mods'
-    if not mods.exists():
-        mods.mkdir()
-    if not regular(mods,True):
-        raise ValueError('Invalid or linked mods directory')
-    target=mods/ROOT
-    # Never overwrite or remove an existing mod. Only these known files are created.
-    target.mkdir(exist_ok=False)
-    files=payload(target)
-    written=[]
-    try:
-        for name,data in files.items():
-            with (target/name).open('xb') as stream:
-                written.append(target/name);stream.write(data)
-    except Exception:
-        for path in written:
-            path.unlink(missing_ok=True)
-        target.rmdir();raise
-    return {'build_id':build_id,'test_only':True,'folder':str(target),'files':{n:hashlib.sha256(d).hexdigest() for n,d in files.items()},'autonomous':False}
-
+    raise ValueError('Automatic deployment retired. Stock mod package only; no game directory writes.')
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

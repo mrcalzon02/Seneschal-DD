@@ -27,7 +27,7 @@ jobs:
           if($LASTEXITCODE -ne 0){throw 'Configure failed'}
           cmake --build build --config Release --parallel 2
           if($LASTEXITCODE -ne 0){throw 'Build failed'}
-          Get-FileHash -Algorithm SHA256 build/Release/seneschal_runtime.dll
+          if(Test-Path build/Release/seneschal_runtime.dll){throw 'Forbidden DLL output'}
       - name: Run full native tests
         shell: pwsh
         run: |
@@ -38,12 +38,25 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           if($LASTEXITCODE -ne 0){throw 'Python regression failed'}
-      - name: Upload development DLL and CTest receipt only
+      - name: Build standard data-only mod candidate (x64 job only)
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          python -m tools.build_stock_mod Seneschal.stock-preview.zip
+          if($LASTEXITCODE -ne 0){throw 'Stock mod build failed'}
+      - name: Upload test receipts only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: seneschal-development-runtime-${{ matrix.arch }}
+          name: seneschal-fixture-receipts-${{ matrix.arch }}
           path: |
-            build/Release/seneschal_runtime.dll
             build/Testing/Temporary/LastTest.log
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload stock mod candidate
+        if: matrix.arch == 'x64'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Seneschal-stock-preview
+          path: Seneschal.stock-preview.zip
           if-no-files-found: error
           retention-days: 7

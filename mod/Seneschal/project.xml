@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+  <PreviewIconFile>preview_icon.png</PreviewIconFile>
+  <ItemDescriptionShort>Seneschal - stock data-only preview. No autonomous play yet.</ItemDescriptionShort>
+  <ModDataPath>.</ModDataPath>
+  <Title>Seneschal</Title>
+  <Language>english</Language>
+  <UpdateDetails>Stock-only reset; no executable components.</UpdateDetails>
+  <Visibility>private</Visibility>
+  <UploadMode>dont_submit</UploadMode>
+  <VersionMajor>0</VersionMajor>
+  <VersionMinor>32</VersionMinor>
+  <TargetBuild>0</TargetBuild>
+  <Tags><Tags>Utilities</Tags></Tags>
+  <ItemDescription>Seneschal stock-mod preview. Keep the party healthy, preserve light and supplies, and retreat when survival requires it. Autonomous decisions and live narration are not enabled in this build.</ItemDescription>
+</project>

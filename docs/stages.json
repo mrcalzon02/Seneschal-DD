@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.31",
+  "revision": "0.1.32",
   "stages": [
     {
       "id": "SEN-01",
@@ -20,8 +20,8 @@
         {
           "id": "SEN-02A",
           "priority": "P0",
-          "status": "blocked_no_supported_entrypoint_identified",
-          "acceptance": "Native runtime loads through normal mod activation on clean supported game; does not load when disabled; no separate loader, root DLL copy, installer or security bypass"
+          "status": "blocked_no_stock_player_autonomy_hook_verified",
+          "acceptance": "Only stock data-driven player action support, without custom executable code, may qualify."
         },
         {
           "id": "SEN-02B",
@@ -43,8 +43,8 @@
       "dependencies": [
         "SEN-01"
       ],
-      "status": "native_decision_boundary_fixture_verified",
-      "acceptance": "Bundled native inference and tokenizer; offline; neural weights <1,000,000,000 bytes; no separate runtime",
+      "status": "offline_fixture_only_stock_inference_unavailable",
+      "acceptance": "Actual stock-engine-supported bounded player decisions and text generation; no custom runtime.",
       "subgates": [
         {
           "id": "SEN-03B",
@@ -100,7 +100,7 @@
       "dependencies": [
         "SEN-06"
       ],
-      "status": "shared_runtime_scene_integration_implemented_ci_pending",
+      "status": "offline_fixture_only",
       "acceptance": "Complete live expedition"
     },
     {
@@ -159,7 +159,7 @@
         "SEN-10",
         "SEN-11"
       ],
-      "status": "operator_simulation_verified",
+      "status": "stock_data_only_preview_source_implemented",
       "acceptance": "Single ZIP, clean stock game, mods-folder-only install and ordinary activation, integrated narration/control, offline run and recovery, no external player dependencies",
       "subgates": [
         {
@@ -171,7 +171,7 @@
         {
           "id": "SEN-12B",
           "priority": "P0",
-          "status": "locked_candidate_assembly_and_validator_fixture_verified",
+          "status": "legacy_runtime_package_retired_stock_preview_ci_pending",
           "acceptance": "Authentic candidate ZIP passes structural validation, actual bundled components and aggregate weight size independently verified, dependency closure and no additional player steps confirmed"
         },
         {
@@ -184,18 +184,17 @@
     }
   ],
   "release_contract": {
-    "distribution": "single_self_contained_mod_zip",
+    "distribution": "stock_data_only_mod",
     "activation": "stock_mod_folder_and_game_menu",
     "external_player_dependencies": false,
     "offline": true,
-    "neural_weight_bytes_max_exclusive": 1000000000,
+    "custom_executable_payload": false,
+    "automatic_deployment": false,
     "blocking_gates": [
       "SEN-02A",
       "SEN-03",
       "SEN-12",
-      "SEN-12A",
-      "SEN-03B",
-      "SEN-12B"
+      "SEN-12A"
     ]
   }
 }

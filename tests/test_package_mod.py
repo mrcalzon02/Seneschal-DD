@@ -18,9 +18,9 @@ class PackageTests(unittest.TestCase):
         self.path = Path(self.temp.name) / 'fixture.zip'
         # Synthetic payloads deliberately are not game binaries or neural weights.
         self.payload = {'project.xml': (b'metadata', ['game_metadata']),
-                        'native/runtime.dll': (b'fixture', ['runtime', 'bridge', 'inference', 'memory', 'skills', 'ui']),
-                        'models/policy.bin': (b'weights', ['weights']),
-                        'models/tokenizer.json': (b'tokenizer', ['tokenizer']),
+                        'effects/seneschal.effects.darkest': (b'fixture', ['content']),
+                        'localization/seneschal.string_table.xml': (b'localization', ['localization']),
+                        'preview_icon.png': (b'icon', ['assets']),
                         'LICENSE.txt': (b'license', ['licenses'])}
 
     def build(self, change=lambda m: None, extra=(), corrupt=None):
@@ -43,7 +43,7 @@ class PackageTests(unittest.TestCase):
     def test_valid_layout(self):
         result = p.check_package(self.build())
         self.assertEqual(result['payload_files'], 5)
-        self.assertEqual(result['declared_weight_bytes'], 7)
+        self.assertEqual(result['declared_weight_bytes'], 0)
         self.assertEqual(result['zip_bytes'], self.path.stat().st_size)
 
     def test_extra_root(self):
@@ -53,7 +53,7 @@ class PackageTests(unittest.TestCase):
         self.rejects('Unsafe', extra=[('Seneschal/../escape', b'x')])
 
     def test_case_collision(self):
-        self.rejects('Case-colliding', extra=[('Seneschal/Models/x', b'x')])
+        self.rejects('Case-colliding', extra=[('Seneschal/Effects/x.txt', b'x')])
 
     def test_unlisted_file(self):
         self.rejects('Unlisted', extra=[('Seneschal/extra.txt', b'x')])
@@ -67,22 +67,21 @@ class PackageTests(unittest.TestCase):
         self.rejects('Non-regular', extra=[(info, b'target')])
 
     def test_missing_role(self):
-        self.payload.pop('models/tokenizer.json')
+        self.payload.pop('effects/seneschal.effects.darkest')
         self.rejects('Missing component roles')
 
     def test_wrong_hash(self):
-        self.rejects('integrity mismatch', corrupt='models/policy.bin')
+        self.rejects('integrity mismatch', corrupt='effects/seneschal.effects.darkest')
 
-    def test_weight_boundary(self):
-        with patch.object(p, 'WEIGHT_LIMIT', 7):
-            self.rejects('strictly below')
-        with patch.object(p, 'WEIGHT_LIMIT', 8):
-            self.assertEqual(p.check_package(self.build())['declared_weight_bytes'], 7)
+    def test_dll_rejected(self):
+        self.rejects('forbidden', extra=[('Seneschal/runtime.dll', b'x')])
 
-    def test_multiple_weight_files_counted(self):
-        self.payload['models/extra.bin'] = (b'123', ['weights'])
-        with patch.object(p, 'WEIGHT_LIMIT', 10):
-            self.rejects('strictly below')
+    def test_model_rejected(self):
+        self.rejects('forbidden', extra=[('Seneschal/models/policy.bin', b'x')])
+
+    def test_disguised_executable_rejected(self):
+        self.payload['effects/seneschal.effects.darkest'] = (b'MZfake', ['content'])
+        self.rejects('Executable bytes')
 
     def test_duplicate_member(self):
         with warnings.catch_warnings():

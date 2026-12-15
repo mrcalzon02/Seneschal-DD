@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <language id="english">
+    <entry id="seneschal_advice_combat"><![CDATA[Strike only when the target and skill are legal. Protect the wounded.]]></entry>
+    <entry id="seneschal_advice_exploration"><![CDATA[Advance the objective; do not wander without purpose.]]></entry>
+    <entry id="seneschal_advice_loot"><![CDATA[Keep provisions and quest items. Do not discard supplies blindly.]]></entry>
+    <entry id="seneschal_advice_retreat"><![CDATA[An expedition abandoned is preferable to a party lost.]]></entry>
+    <entry id="seneschal_advice_hold"><![CDATA[Hold. Await a clear and legal opportunity.]]></entry>
+  </language>
+</root>

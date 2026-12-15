@@ -105,3 +105,6 @@ Builder SEN-B01 reconciled 8c0a65314f3f0b7873e7466e06ece7de72035f37; prior Windo
 
 ## Checkpoint 0.1.31 — shared runtime scene transitions
 Builder SEN-B01 reconciled a538643f50282cd2f22bb06089198dd7d8cba306; CI 49611648372 passed on both hosted Windows architectures. Additive unified scene APIs support combat/dungeon/loot observations, visible planning, confirmation, manual handback and recovery in one session. Legacy combat calls preserved. Linked fixture exercises combat-to-dungeon-to-loot and empty menu; CI pending. Core30 headed game test separately dispatched via Dens-Mortis; no live adapter, trained inference or stock activation proof. No new player dependencies or archive format changes. Ordinary revert.
+
+## 0.1.32 — stock-only reset
+User explicitly rejected DLLs, external runtimes and executable mod payloads after a thermal incident. Core30 mod folder purged by user. Retired automatic activation install, removed DLL build/upload (static offline fixture only), reject executable/library/model payloads, add conventional stock project and localization source plus deterministic preview ZIP and tests. No new Core30 job or installation. Localization not compiled or bound, stock player autonomy and LLM unsupported/unverified; no gameplay claims. This supersedes older packaging and runtime plans. CI pending.

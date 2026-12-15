@@ -20,9 +20,9 @@ class AssemblyTests(unittest.TestCase):
         # Deliberately synthetic bytes; these are not a runtime or model.
         self.rows = []
         for name, roles in [('project.xml', ['game_metadata']),
-                            ('native/core.dll', ['runtime', 'bridge', 'inference', 'memory', 'skills', 'ui']),
-                            ('models/policy.bin', ['weights']),
-                            ('models/tokenizer.json', ['tokenizer']), ('LICENSE.txt', ['licenses'])]:
+                            ('effects/seneschal.effects.darkest', ['content']),
+                            ('localization/seneschal.string_table.xml', ['localization']),
+                            ('preview_icon.png', ['assets']), ('LICENSE.txt', ['licenses'])]:
             file = self.stage / name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(name.encode())
@@ -60,11 +60,11 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(self.output.read_bytes(), b'prior')
 
     def test_missing_component(self):
-        (self.stage / 'models/policy.bin').unlink()
+        (self.stage / 'effects/seneschal.effects.darkest').unlink()
         self.blocked('Missing staged')
 
     def test_changed_component(self):
-        (self.stage / 'models/policy.bin').write_bytes(b'changed')
+        (self.stage / 'effects/seneschal.effects.darkest').write_bytes(b'changed')
         self.blocked('hash mismatch')
 
     def test_unlisted(self):
@@ -87,9 +87,12 @@ class AssemblyTests(unittest.TestCase):
         self.save_lock()
         self.blocked('Unsafe')
 
-    def test_weight_limit(self):
-        with patch.object(p, 'WEIGHT_LIMIT', 1):
-            self.blocked('strictly below')
+    def test_runtime_library_rejected(self):
+        path = self.stage / 'runtime.dll'
+        path.write_bytes(b'not permitted')
+        self.rows.append({'path': 'runtime.dll', 'roles': ['content'], 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+        self.save_lock()
+        self.blocked('forbidden')
 
     def test_release_name_refused(self):
         self.output = self.root / 'Seneschal.zip'
