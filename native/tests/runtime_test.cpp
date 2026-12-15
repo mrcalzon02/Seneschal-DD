@@ -33,7 +33,7 @@ int main(){
     ++frame.revision;CHECK(sen_handback(r,&frame));CHECK(sen_status(r)==SEN_PAUSED);
     CHECK(!sen_plan(r,0));CHECK(sen_operator(r,"/play"));
     CHECK(sen_plan(r,0)==7);CHECK(sen_poll(r,&frame,&command));
-    CHECK((sen_status(r)&SEN_PENDING)!=0);CHECK(sen_operator(r,"/manual"));
+    CHECK(sen_status(r)==(SEN_AI|SEN_PENDING));CHECK(sen_operator(r,"/manual"));
     CHECK(!sen_handback(r,&frame));CHECK(!sen_reconcile(r,&frame));
     CHECK(!sen_confirm(r,command.id,0,0,&frame));CHECK((sen_status(r)&SEN_PENDING)!=0);
     ++frame.revision;CHECK(!sen_confirm(r,command.id,1,0,&frame));

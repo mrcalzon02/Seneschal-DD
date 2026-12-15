@@ -80,7 +80,7 @@ unsigned sen_status(sen_runtime* r) {
         case Owner::human: status=SEN_HUMAN; break;
     }
     if(r->pending) status|=SEN_PENDING;
-    if(r->session.uncertain() || r->session.recovery_required()) status|=SEN_RECOVERY;
+    if(r->session.uncertain() || (!r->pending && r->session.recovery_required())) status|=SEN_RECOVERY;
     if(!r->session.memory_ok()) status|=SEN_MEMORY_FAULT;
     return status;
 }
