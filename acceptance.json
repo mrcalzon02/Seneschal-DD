@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "product": "Darkest Dungeon I Steam Workshop mod",
-  "revision": "W-0.1",
-  "state": "blocked_unverified_stock_execution_entrypoint",
+  "revision": "W-0.2",
+  "state": "blocked_documented_interfaces_insufficient",
   "baseline_build": 27064903,
   "prior_commit": "415ef40e76d68535118dac6dad4d08c3701181f7",
   "builder": "SEN-B01",
@@ -21,9 +21,11 @@
       "id": "SEN-W00",
       "name": "Workshop execution compatibility",
       "dependencies": [],
-      "status": "blocked_unverified_supported_entrypoint",
+      "status": "blocked_documented_interfaces_insufficient",
       "implementation": "Audit retail build 27064903 and official mod interfaces; identify supported runtime lifecycle or scripting API. Build smallest harmless Workshop-only execution probe using that API. No speculative native payload, exploit, root changes or loader.",
-      "acceptance": "Enabled probe generates changing runtime text in game; disabled control does not; clean stock installation and only mod-folder additions verified; supported API documented."
+      "acceptance": "Enabled probe generates changing runtime text in game; disabled control does not; clean stock installation and only mod-folder additions verified; supported API documented.",
+      "evidence": "SEN-W00-COMPATIBILITY.md",
+      "remaining": "A developer-confirmed supported stock execution API covering player action selection, campaign events, custom UI, computation and persistence. No such API identified in reviewed documentation."
     },
     {
       "id": "SEN-W01",

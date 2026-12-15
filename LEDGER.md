@@ -1,3 +1,5 @@
 # Workshop restart ledger
 
 W-0.1 — SEN-B01 reconciled 446a90a1958ba38b460270f9e375207e487c28d8. Defined 13 dependency-ordered Workshop-native milestones and strict release gate. W00 blocked pending supported execution mechanism; no implementation, new build, runner dispatch or playable release claimed. Old main preserved. User reports first-time launcher selection resolved. Provisional UI timing defaults chosen for later validation. No additional runtime or installation.
+
+W-0.2 — SEN-W00 retrieved the previously unavailable November feature list through Google Docs and reviewed the full returned tab. Official existing AI mechanics and newly added declarative event triggers do not establish general custom execution. Community loader and Black Reliquary extensions require additional installation/patching. Recorded six sources, capability matrix, explicit blocking decision and developer clarification route. No speculative code, runner task, deployment, game changes or new build. All downstream gates remain not started.
