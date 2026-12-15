@@ -49,3 +49,6 @@ Builder SEN-B01 reconciled main at 53aad2878aff8076ea5301e2d75dacad957faa7a. Add
 
 ## Checkpoint 0.1.13 — mod effect catalogue and dependency links
 Builder SEN-B01 reconciled main at 510f942402f74b49a4961b68182fda566d6bcd16. Added native effect definition reader, numeric unit preservation and skill-to-effect reference linking with explicit missing/ambiguous references. New effect and previous catalogue standalone Linux fixtures compiled and passed with strict warnings. Full regression suite not rerun; no actual game data, live localization, effect interpretation or game integration. Next: buff JSON and typed feature projection, active content discovery. No player dependencies or database changes. Rollback ordinary revert.
+
+## Checkpoint 0.1.14 — buff catalogue
+Builder SEN-B01 reconciled main at 032b9ea48346d107b96f65734b9747d69fabc7cf. Added native buff JSON subset parser, nested condition preservation and effect-to-buff reference validation. Three standalone catalogue suites compiled and passed with strict warnings; full native and Python regression not rerun. No live game, condition evaluation, Unicode escapes, or activation proof. No player dependency changes. Rollback ordinary revert.
