@@ -61,3 +61,6 @@ Builder SEN-B01 reconciled main at 02b1986d8837b9da02953bef9fdc0cd1d5058ab5. Add
 
 ## Checkpoint 0.1.17 — offline content audit utility
 Builder SEN-B01 reconciled main at 258a0b23a6471657907939844b54f39b28f5e275. Added read-only developer diagnostic, multi-file parse error reporting and bounded reference audit. Six standalone catalogue suites passed under strict warnings; CLI compiled and help ran. Full regression not rerun. Runner 30 untouched, no deployment. Next: cache, equipment/enemy readers and eventual authorized game-file audit. Ordinary revert; no player dependencies or database changes.
+
+## Checkpoint 0.1.18 — single-package structural preflight
+Builder SEN-B01 reconciled main at 2be3ca813fa158e168deb6ffdc6354f6b20dae07. Added developer-only ZIP validator, bundled role declarations, hash verification, path and payload checks and strict declared weight budget. Local new Python tests 16/16 passed; synthetic ZIPs only, no full regression. Structural preflight not release proof; roles are declarations and dependency closure/actual weights require independent review. Added SEN-12B gate; existing release blockers unchanged. Runner 30 untouched. No production ZIP or player dependency. Rollback ordinary revert, no database changes.

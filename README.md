@@ -38,3 +38,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Dynamic content catalogue](docs/SEN-05-content-catalog.md): native hero-skill file reader and effective localization callback prototype. Active mod discovery and live localization remain unimplemented.
 
 [Effect catalogue and dependency links](docs/SEN-05-effect-links.md) read supplied effect definitions and resolve skill references, retaining explicit numeric units. Full mechanic interpretation and live mod discovery are outstanding.
+
+[Single-package preflight](docs/SEN-12-single-package.md) checks candidate ZIP structure and declared payload integrity. Developer-only tooling; no deployable package or native activation proof yet.

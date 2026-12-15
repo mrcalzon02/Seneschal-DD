@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.17",
+  "revision": "0.1.18",
   "stages": [
     {
       "id": "SEN-01",
@@ -161,6 +161,12 @@
           "priority": "P0",
           "status": "simulation_and_portable_native_control_verified",
           "acceptance": "Integrated guidance, exclusive human/AI input ownership, safe takeover, state reconciliation, explicit handback and visible narration verified in live game; advisory mode and explicit recovery from uncertain outcomes"
+        },
+        {
+          "id": "SEN-12B",
+          "priority": "P0",
+          "status": "single_package_validator_fixture_verified",
+          "acceptance": "Authentic candidate ZIP passes structural validation, actual bundled components and aggregate weight size independently verified, dependency closure and no additional player steps confirmed"
         }
       ]
     }
@@ -176,7 +182,8 @@
       "SEN-03",
       "SEN-12",
       "SEN-12A",
-      "SEN-03B"
+      "SEN-03B",
+      "SEN-12B"
     ]
   }
 }
