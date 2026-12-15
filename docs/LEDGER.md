@@ -46,3 +46,6 @@ Builder SEN-B01 reconciled main at 6a3e14f40eac2479d1b375b7f0f0f7d0a2551e9d. Add
 
 ## Checkpoint 0.1.12 — dynamic content catalogue
 Builder SEN-B01 reconciled main at 53aad2878aff8076ea5301e2d75dacad957faa7a. Added native hero combat-skill file reader, supplied-order whole-file override, provenance and localization callback with key verified in pinned upstream. Standalone C++17 fixture passed with strict warnings. No actual mod discovery, installed game fixture, compiled localization resolver or full regression run. Plan extended for active modded content. Rollback ordinary revert; no database changes. No additional player dependencies.
+
+## Checkpoint 0.1.13 — mod effect catalogue and dependency links
+Builder SEN-B01 reconciled main at 510f942402f74b49a4961b68182fda566d6bcd16. Added native effect definition reader, numeric unit preservation and skill-to-effect reference linking with explicit missing/ambiguous references. New effect and previous catalogue standalone Linux fixtures compiled and passed with strict warnings. Full regression suite not rerun; no actual game data, live localization, effect interpretation or game integration. Next: buff JSON and typed feature projection, active content discovery. No player dependencies or database changes. Rollback ordinary revert.

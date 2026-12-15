@@ -36,3 +36,5 @@ The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded
 [Structured combat features](docs/SEN-03-combat-features.md) add a native numerical encoder and untrained linear scoring probe. Synthetic fixture only, no model or live game integration.
 
 [Dynamic content catalogue](docs/SEN-05-content-catalog.md): native hero-skill file reader and effective localization callback prototype. Active mod discovery and live localization remain unimplemented.
+
+[Effect catalogue and dependency links](docs/SEN-05-effect-links.md) read supplied effect definitions and resolve skill references, retaining explicit numeric units. Full mechanic interpretation and live mod discovery are outstanding.
