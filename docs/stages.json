@@ -1,0 +1,130 @@
+{
+  "revision": "0.1.0",
+  "stages": [
+    {
+      "id": "SEN-01",
+      "name": "Foundation",
+      "dependencies": [],
+      "status": "partial_simulation_verified",
+      "acceptance": "Offline simulation and restart tests"
+    },
+    {
+      "id": "SEN-02",
+      "name": "Accessibility bridge",
+      "dependencies": [
+        "SEN-01"
+      ],
+      "status": "research_only",
+      "acceptance": "Verified real action and accessibility regression"
+    },
+    {
+      "id": "SEN-03",
+      "name": "Cognitive runtime",
+      "dependencies": [
+        "SEN-01"
+      ],
+      "status": "interface_only",
+      "acceptance": "Measured offline sub-1 GB neural model"
+    },
+    {
+      "id": "SEN-04",
+      "name": "Rolling context and memory",
+      "dependencies": [
+        "SEN-01",
+        "SEN-03"
+      ],
+      "status": "partial_simulation_verified",
+      "acceptance": "Recall, rollover, persistence and consolidation"
+    },
+    {
+      "id": "SEN-05",
+      "name": "Micro Skill Database",
+      "dependencies": [
+        "SEN-01",
+        "SEN-02"
+      ],
+      "status": "planned",
+      "acceptance": "Verified composite skill"
+    },
+    {
+      "id": "SEN-06",
+      "name": "Combat",
+      "dependencies": [
+        "SEN-02",
+        "SEN-03",
+        "SEN-04",
+        "SEN-05"
+      ],
+      "status": "planned",
+      "acceptance": "Live controlled encounters"
+    },
+    {
+      "id": "SEN-07",
+      "name": "Expeditions",
+      "dependencies": [
+        "SEN-06"
+      ],
+      "status": "planned",
+      "acceptance": "Complete live expedition"
+    },
+    {
+      "id": "SEN-08",
+      "name": "Inventory and economics",
+      "dependencies": [
+        "SEN-05",
+        "SEN-07"
+      ],
+      "status": "planned",
+      "acceptance": "Resource sustainability"
+    },
+    {
+      "id": "SEN-09",
+      "name": "Hamlet",
+      "dependencies": [
+        "SEN-07",
+        "SEN-08"
+      ],
+      "status": "planned",
+      "acceptance": "Independent second expedition"
+    },
+    {
+      "id": "SEN-10",
+      "name": "Campaign",
+      "dependencies": [
+        "SEN-09"
+      ],
+      "status": "planned",
+      "acceptance": "Multi-week campaign and eventual campaign completion"
+    },
+    {
+      "id": "SEN-11",
+      "name": "Evolution",
+      "dependencies": [
+        "SEN-03",
+        "SEN-04",
+        "SEN-05",
+        "SEN-06"
+      ],
+      "status": "planned",
+      "acceptance": "Reproducible held-out improvement"
+    },
+    {
+      "id": "SEN-12",
+      "name": "Production",
+      "dependencies": [
+        "SEN-02",
+        "SEN-03",
+        "SEN-04",
+        "SEN-05",
+        "SEN-06",
+        "SEN-07",
+        "SEN-08",
+        "SEN-09",
+        "SEN-10",
+        "SEN-11"
+      ],
+      "status": "journal_prototype_only",
+      "acceptance": "Clean install and autonomous headed run"
+    }
+  ]
+}
