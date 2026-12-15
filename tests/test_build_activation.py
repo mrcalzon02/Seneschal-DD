@@ -25,4 +25,4 @@ class ActivationTests(unittest.TestCase):
             before={p.name:p.read_bytes() for p in target.iterdir()}
             with self.assertRaises(FileExistsError):b.install([root])
             self.assertEqual(before,{p.name:p.read_bytes() for p in target.iterdir()})
-            self.assertEqual(ET.parse(target/'project.xml').findtext('ModDataPath'),str(target))
+            self.assertTrue(Path(ET.parse(target/'project.xml').findtext('ModDataPath')).samefile(target))
