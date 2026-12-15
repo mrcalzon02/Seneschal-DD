@@ -88,6 +88,14 @@ public:
         for(unsigned char ch:objective) if(ch<32 || ch>126) return false;
         objective_=std::move(objective); gate_.guidance_changed(); return true;
     }
+    // Numeric rankers do not consume prose or unrestricted operator objectives.
+    // Require a durable intent journal for this autonomous path.
+    std::optional<ReasoningRequest> numeric_request() const {
+        auto p=gate_.propose();
+        if(!archive_ || !memory_ok() || !archive_has_capacity() || !p || !state_ ||
+           !objective_.empty() || state_->scene!=Scene::combat || state_->legal.empty()) return {};
+        return ReasoningRequest{{*p,*state_},{}};
+    }
     std::optional<ReasoningRequest> request(std::size_t budget=8192) const {
         auto p=gate_.propose(); if(!memory_ok() || !archive_has_capacity() || !p || !state_) return {};
         auto text=context_.prompt(*state_,objective_,budget); if(!text) return {};

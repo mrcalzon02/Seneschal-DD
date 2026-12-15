@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.23",
+  "revision": "0.1.24",
   "stages": [
     {
       "id": "SEN-01",
@@ -91,7 +91,7 @@
         "SEN-04",
         "SEN-05"
       ],
-      "status": "catalogue_bound_combat_features_fixture_verified",
+      "status": "journaled_ranked_combat_fixture_verified",
       "acceptance": "Live controlled encounters"
     },
     {
@@ -166,7 +166,7 @@
           "id": "SEN-12A",
           "priority": "P0",
           "status": "simulation_and_portable_native_control_verified",
-          "acceptance": "Integrated guidance, exclusive human/AI input ownership, safe takeover, state reconciliation, explicit handback and visible narration verified in live game; advisory mode and explicit recovery from uncertain outcomes"
+          "acceptance": "Integrated guidance, exclusive human/AI input ownership, safe takeover, state reconciliation, explicit handback and visible narration verified in live game; advisory mode and explicit recovery from uncertain outcomes; visible text narration and adjustable nonblocking pacing verified in physically headed Core30 desktop; no speech dependency"
         },
         {
           "id": "SEN-12B",
@@ -176,9 +176,9 @@
         },
         {
           "id": "SEN-12C",
-          "priority": "P0",
-          "status": "narration_playback_barrier_fixture_verified",
-          "acceptance": "Bundled licensed offline narrator, visible text and audible playback on physical headed runner; actual playback completion before automatic action, responsive manual takeover and cancellation, combined neural weight budget verified"
+          "priority": "P2",
+          "status": "deferred_optional_voice_prototype_retained",
+          "acceptance": "Optional future licensed bundled speech, only if user revisits; no baseline release requirement"
         }
       ]
     }
@@ -195,8 +195,7 @@
       "SEN-12",
       "SEN-12A",
       "SEN-03B",
-      "SEN-12B",
-      "SEN-12C"
+      "SEN-12B"
     ]
   }
 }

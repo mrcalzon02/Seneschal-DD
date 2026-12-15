@@ -57,3 +57,6 @@ Prefer typed scene-relevant features, explicit unknowns and legal action masks r
 
 ## SEN-05B — Dynamic mod content and effective localization
 Build a read-only campaign-specific catalogue from the active base/DLC/mod providers and their effective precedence. Use stable definition IDs, mechanics from files and actual live values, and names/descriptions resolved in the active game language. Refresh on content or language changes; cache by provenance. Never require per-mod retraining for supported mechanics, but hold on unsupported essential effects rather than guess. Test vanilla plus modded campaigns and conflicting overrides before advertising compatibility. See SEN-05-content-catalog.md. No external player setup.
+
+## Baseline narration clarification (0.1.24)
+Use integrated visible text narration, with adjustable nonblocking action preview pacing and physically headed interface proof on OLD-CORE30-homebrew. TTS is deferred; neither an audio engine nor audio-completion barrier is a baseline release dependency. Do not add a separate player installation. Preserve manual takeover and fresh-state revalidation.
