@@ -38,7 +38,7 @@ def field(text, key):
     return values[0]
 
 
-def inventory(steam_roots):
+def locate_game(steam_roots):
     libraries = set()
     for supplied in steam_roots:
         root = Path(supplied)
@@ -73,9 +73,18 @@ def inventory(steam_roots):
     game, flags, build = matches[0]
     if not flags.isdecimal() or not build.isdecimal():
         raise ValueError('Invalid Steam state metadata')
+    return game, flags, build
+
+
+def inventory(steam_roots):
+    game, flags, build = locate_game(steam_roots)
     # Installation metadata is evidence, not proof of a complete or clean game.
     executables = []
-    for directory in [game, *(p for p in game.iterdir() if p.name.lower().startswith('_windows') and regular(p, True))]:
+    windows = [p for p in game.iterdir() if p.name.lower().startswith('_windows') and regular(p, True)]
+    directories = [game, *windows]
+    for directory in windows:
+        directories.extend(p for p in directory.iterdir() if p.name.lower() in {'win32', 'win64', 'x86', 'x64'} and regular(p, True))
+    for directory in directories:
         exe = directory / 'Darkest.exe'
         if regular(exe):
             digest = hashlib.sha256()

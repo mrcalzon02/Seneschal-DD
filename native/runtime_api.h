@@ -1,0 +1,38 @@
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#if defined(_WIN32)
+# if defined(SEN_RUNTIME_BUILD)
+#  define SEN_API __declspec(dllexport)
+# else
+#  define SEN_API __declspec(dllimport)
+# endif
+#else
+# define SEN_API __attribute__((visibility("default")))
+#endif
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* ABI 1: trusted, serialized host only. No game injection or input hooks.
+ * All pointer arguments remain valid for the call; strings are UTF-8, IDs
+ * are session-local. Flags must be 0/1; stress=-1 means unavailable. */
+typedef struct sen_runtime sen_runtime;
+typedef struct { uint64_t id; unsigned enemy,hp,max_hp,rank; int stress; } sen_unit;
+typedef struct { uint64_t id,actor,target; unsigned slot,intent,supported,level; const char* hero; const char* skill; } sen_action;
+typedef struct { uint64_t session,revision,turn,room,actor; const sen_unit* units; size_t unit_count; const sen_action* actions; size_t action_count; } sen_frame;
+typedef struct { uint64_t id,capability,actor,target; unsigned slot; } sen_command;
+SEN_API unsigned sen_abi(void);
+SEN_API sen_runtime* sen_create(uint64_t session,uint64_t campaign,const char* archive,const char* base_content);
+SEN_API void sen_destroy(sen_runtime* runtime);
+SEN_API int sen_observe(sen_runtime* runtime,const sen_frame* frame);
+SEN_API int sen_operator(sen_runtime* runtime,const char* command);
+/* Prototype deterministic linear policy, NOT trained neural inference. */
+SEN_API uint64_t sen_plan(sen_runtime* runtime,unsigned pace_ms);
+/* Returns 1 and a journaled command only when ready; 0 otherwise. */
+SEN_API int sen_poll(sen_runtime* runtime,const sen_frame* fresh,sen_command* output);
+SEN_API int sen_confirm(sen_runtime* runtime,uint64_t command,unsigned drained,unsigned confirmed,const sen_frame* after);
+/* Returns 1 when the narrator bubble exists, with alpha and UTF-8 text. */
+SEN_API int sen_bubble(sen_runtime* runtime,char* text,size_t capacity,float* opacity);
+#ifdef __cplusplus
+}
+#endif

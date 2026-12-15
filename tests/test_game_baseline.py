@@ -35,6 +35,13 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(result['executables'][0]['path'], '_windows/Darkest.exe')
         self.assertFalse(result['stock_activation_verified'])
 
+    def test_nested_windows_layout(self):
+        (self.game / "_windows/Darkest.exe").unlink()
+        self.write(self.game / "_windows/win32/Darkest.exe", "fixture")
+        result = inventory([self.steam])
+        self.assertTrue(result["baseline_present"])
+        self.assertEqual(result["executables"][0]["path"], "_windows/win32/Darkest.exe")
+
     def test_missing_manifest(self):
         self.manifest.unlink()
         with self.assertRaisesRegex(ValueError, 'found 0'):
