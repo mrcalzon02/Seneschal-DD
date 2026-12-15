@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.21",
+  "revision": "0.1.22",
   "stages": [
     {
       "id": "SEN-01",
@@ -91,7 +91,7 @@
         "SEN-04",
         "SEN-05"
       ],
-      "status": "combat_feature_encoder_fixture_verified",
+      "status": "catalogue_bound_combat_features_fixture_verified",
       "acceptance": "Live controlled encounters"
     },
     {
