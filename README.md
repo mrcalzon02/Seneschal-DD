@@ -22,3 +22,5 @@ Development simulator also supports `advise`, `pending` and `reconcile ID NOTE` 
 Native C++17 development foundation: see [native control specification](docs/SEN-12-native-control.md). Build/test with CMake and CTest as described there. This is a portable control-state component, not an installable DLL or game mod.
 
 The [typed native bridge](docs/SEN-02-native-bridge.md) validates session-bound capabilities and receipts against synthetic combat, navigation and loot fixtures. No live game adapter yet.
+
+The [native decision boundary](docs/SEN-03-decision-boundary.md) accepts bounded capability selections and short summaries. It is not an inference implementation. Stock mod-folder native activation remains blocked pending proof.

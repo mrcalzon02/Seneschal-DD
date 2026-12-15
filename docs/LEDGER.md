@@ -25,3 +25,6 @@ Builder SEN-B01 reconciled main at d26f6c690beda8b352decf5822f275240a4df02e. Add
 
 ## Checkpoint 0.1.5 — typed native bridge contract
 Builder SEN-B01 reconciled main at f7e76085cfcfe0303eeda290df129f3e2743e319. Added BridgeGate for session-bound typed capabilities, action receipts and fixture-specific postconditions; compiled on Linux, CTest 2/2 and Python 28/28 passed. No game hook, actual game-state verification or Windows build. SEN-02B tracks adapter contract and live verification separately; SEN-02A and embedded cognition remain blocking. Next: upstream scene adapters and native inference. Rollback via ordinary revert; no database changes.
+
+## Checkpoint 0.1.6 — native model output boundary and source audit
+Builder SEN-B01 reconciled main at 988599a43e05f25d6a88efb6083bc5a3841fa142. Added native decision parser and acceptance tests, expanded upstream combat/loot/map source inventory, recorded provisional 0.6B model candidate and activation evidence. Local CTest 3/3 and Python 28/28 passed. No actual model or game integration; native loader remains a critical blocker with no supported stock activation path identified. No external player dependencies introduced. Next: clean-game activation feasibility and actual embedded model evaluation. Rollback by ordinary revert; no database changes.

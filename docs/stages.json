@@ -1,5 +1,5 @@
 {
-  "revision": "0.1.5",
+  "revision": "0.1.6",
   "stages": [
     {
       "id": "SEN-01",
@@ -20,7 +20,7 @@
         {
           "id": "SEN-02A",
           "priority": "P0",
-          "status": "unverified_blocking",
+          "status": "blocked_no_supported_entrypoint_identified",
           "acceptance": "Native runtime loads through normal mod activation on clean supported game; does not load when disabled; no separate loader, root DLL copy, installer or security bypass"
         },
         {
@@ -37,7 +37,7 @@
       "dependencies": [
         "SEN-01"
       ],
-      "status": "interface_only",
+      "status": "native_decision_boundary_fixture_verified",
       "acceptance": "Bundled native inference and tokenizer; offline; neural weights <1,000,000,000 bytes; no separate runtime"
     },
     {
