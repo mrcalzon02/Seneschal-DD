@@ -16,3 +16,5 @@ One self-contained ZIP, one folder in `DarkestDungeon/mods/`, enable in the ordi
 
 ## Development-only operator control
 Run `python -m seneschal --interactive --db control-demo.sqlite3` to exercise Play/Pause, manual takeover, human actions, explicit handback and steering in the simulator. Type `status` for state. The reference policy cannot interpret free-text objectives; it holds rather than pretending to follow them. See [SEN-12A](docs/SEN-12-operator-control.md). No additional player installation is introduced.
+
+Development simulator also supports `advise`, `pending` and `reconcile ID NOTE` while interacting manually; recovery retains uncertain outcomes as unknown. See SEN-12A for details. No live game mod yet.

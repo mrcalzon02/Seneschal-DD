@@ -1,12 +1,13 @@
 import argparse
 import json
 from dataclasses import asdict, replace
-from .operator import OperatorMemory, Operator, Mode, Guidance, ControlHold
+from .operator import Mode, Guidance, ControlHold
+from .recovery import RecoveryMemory, RecoveryOperator
 from .sim import Simulator, ReferencePolicy
 
 
 def interactive(op):
-    print('Simulation only. Commands: play, step, run N, pause, manual, do ACTION, handback, objective TEXT, prefer ACTION, forbid ACTIONS, clear, status, quit')
+    print('Simulation only. Commands: play, step, run N, pause, manual, do ACTION, handback, objective TEXT, prefer ACTION, forbid ACTIONS, clear, advise, pending, reconcile ID NOTE, status, quit')
     while True:
         try:
             cmd, _, arg = input('seneschal> ').strip().partition(' ')
@@ -32,6 +33,11 @@ def interactive(op):
             elif cmd == 'prefer': op.guide(replace(op.guidance, preferred=arg))
             elif cmd == 'forbid': op.guide(replace(op.guidance, forbidden=tuple(arg.split())))
             elif cmd == 'clear': op.guide(Guidance())
+            elif cmd == 'advise': op.advise()
+            elif cmd == 'pending': op.emit({'type': 'pending', 'records': op.memory.pending_records()})
+            elif cmd == 'reconcile':
+                ident, _, note = arg.partition(' ')
+                op.reconcile(int(ident), note)
             elif cmd == 'status': op.emit({'type': 'status', 'mode': op.mode.value, 'state': asdict(op.bridge.observe()), 'guidance': asdict(op.guidance)})
             elif cmd: print('Unknown command')
         except (ValueError, RuntimeError, OSError) as exc:
@@ -46,9 +52,9 @@ def main():
     args = p.parse_args()
     if not 1 <= args.steps <= 10000:
         p.error('--steps must be 1..10000')
-    m = OperatorMemory(args.db)
+    m = RecoveryMemory(args.db)
     try:
-        op = Operator(Simulator(m.latest()), ReferencePolicy(), m, lambda event: print(json.dumps(event), flush=True))
+        op = RecoveryOperator(Simulator(m.latest()), ReferencePolicy(), m, lambda event: print(json.dumps(event), flush=True))
         if args.interactive:
             interactive(op)
         else:
