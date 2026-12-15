@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "product": "Darkest Dungeon I Steam Workshop mod",
-  "revision": "W-0.4",
-  "state": "native_installation_audit_required",
+  "revision": "W-0.5",
+  "state": "native_inventory_complete_targeted_audit_required",
   "baseline_build": 27064903,
   "prior_commit": "415ef40e76d68535118dac6dad4d08c3701181f7",
   "builder": "SEN-B01",
@@ -21,11 +21,11 @@
       "id": "SEN-W00",
       "name": "Workshop execution compatibility",
       "dependencies": [],
-      "status": "blocked_pending_native_installation_audit",
+      "status": "blocked_targeted_native_resource_inspection",
       "implementation": "Audit retail build 27064903 and official mod interfaces; identify supported runtime lifecycle or scripting API. Build smallest harmless Workshop-only execution probe using that API. No speculative native payload, exploit, root changes or loader.",
       "acceptance": "Enabled probe generates changing runtime text in game; disabled control does not; clean stock installation and only mod-folder additions verified; supported API documented.",
       "evidence": "SEN-W00-COMPATIBILITY.md",
-      "remaining": "Interrogate installed retail game, shipped modding schemas/tools and documented local examples. No external developer correspondence. Assess supported stock runtime functionality before any implementation."
+      "remaining": "Inspect shipped scripts directory (52 files), arena bots, compromised behavior, font and project schemas, and normal Steam executable import metadata; identify whether any game-supported runtime is exposed. No developer correspondence."
     },
     {
       "id": "SEN-W01",

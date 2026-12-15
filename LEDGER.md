@@ -7,3 +7,5 @@ W-0.2 — SEN-W00 retrieved the previously unavailable November feature list thr
 W-0.3 — SEN-B01 reconciled 83dd544af536041cffe06914d0b1e4a7b85583e0. Audited DDX at 6417ea9c36d8e48ebe0a70b3e42236aa656d81a3, ruled out its required separate launcher under the existing Workshop-only contract. Prepared precise developer inquiry (not sent). No new mod build or live test; W00 remains blocked pending supported API evidence. No downstream stage advanced.
 
 W-0.4 — User directs native-installation interrogation instead of developer correspondence. No message was sent. Retired inquiry, reopened local evidence investigation; no gameplay or executable runtime verification claimed.
+
+W-0.5 — Core30 native inventory succeeded; retrieved and hash-verified 10,950-file report. Identified scripts, native arena bot configuration, compromised behavior, fonts and sample project metadata for targeted investigation. Stock execution gate remains blocked; no gameplay or implementation claimed.
